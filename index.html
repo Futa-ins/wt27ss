@@ -806,7 +806,7 @@ function wtExpoInit(){
 #expoView .ex-tbl th,#expoView .ex-tbl td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
 #expoView .ex-tbl th{color:var(--muted);font-weight:500;font-size:11px;white-space:nowrap}
 #expoView .ex-tbl td.k{text-align:center;width:44px;font-weight:700}
-#expoView .ex-tbl td.k.on{color:var(--ex-acc)}
+#expoView .ex-tbl td.k.on{color:var(--ex-acc);white-space:nowrap}#expoView .ex-ok{font-style:normal;color:#4ade80;font-weight:800;margin:0 3px}#expoView .ex-bx{display:inline-block;width:11px;height:11px;border:1.5px solid var(--muted);border-radius:2px;margin:0 4px;vertical-align:-1px}#expoView .ex-det span.dn{color:var(--muted)}#expoView .ex-prog{font-size:12px;color:var(--muted);margin-right:10px;border:1px solid var(--line);border-radius:4px;padding:1px 6px}#expoView .ex-prog.all{color:#4ade80;border-color:#4ade80}#expoView .ex-tbl td.k{width:64px}
 #expoView .ex-det span{display:inline-block;margin:0 10px 2px 0}
 #expoView .ex-empty{padding:30px;text-align:center;color:var(--muted)}
 #expoView .ex-pr{background:var(--ex-acc);color:#140a05;border:0;border-radius:6px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}
@@ -842,7 +842,7 @@ function wtExpoInit(){
     ${x.drop?`<span class="ex-tg drop">ドロップ</span>`:""}${x.tag?`<span class="ex-tg ${x.tag==="新規"?"new":""}">${E(x.tag)}</span>`:""}
     ${x.chk==="done"||x.chk==="need"?`<span class="ex-tg ${x.chk==="done"?"ok":""}">${E(CHK[x.chk])}</span>`:""}<span class="ex-tg">${E(ARR[x.arr.state]||"")}${x.arr.t?` ${x.arr.g}/${x.arr.t}`:""}</span>
     <span class="ex-tg">${E(x.sup)}</span>${x.mat?`<span class="ex-tg">${E(x.mat)}</span>`:""}
-    ${S.mode==="shoot"?`<span class="ex-cut">${x.shoot.skip?"撮影なし":`<b>${x.shoot.cnt.t}</b> カット${x.shoot.fixed?"":"（下書き）"}`}</span>`:""}</div>`; }
+    ${S.mode==="shoot"?`<span class="ex-cut">${x.shoot.skip?"撮影なし":`${x.shoot.cnt.kt?`<span class="ex-prog ${x.shoot.cnt.k>=x.shoot.cnt.kt?"all":""}">撮影済 ${x.shoot.cnt.k}/${x.shoot.cnt.kt}</span>`:""}<b>${x.shoot.cnt.t}</b> カット${x.shoot.fixed?"":"（下書き）"}`}</span>`:""}</div>`; }
   const box=(cls,t,v)=>`<div class="ex-box ${cls}"><h4>${t}</h4>${v?E(v):'<span class="ex-none">なし</span>'}</div>`;
 
   function sampleCard(x){
@@ -853,8 +853,8 @@ function wtExpoInit(){
 
   function shootCard(x){ const s=x.shoot;
     if(s.skip) return `<div class="ex-card">${head(x)}</div>`;
-    const rows=x.colors.map(c=>{ const u=s.cuts[c]||{f:0,b:0,g:0,det:[]}; const dt=(u.det||[]).map((d,i)=>(d||"").trim()?`<span>${DN[i]||"("+(i+1)+")"} ${E(d)}</span>`:"").join("");
-      return `<tr><td>${E(c)}</td><td class="k ${u.f?"on":""}">${u.f?"前":"—"}</td><td class="k ${u.b?"on":""}">${u.b?"後":"—"}</td><td class="k ${u.g?"on":""}">${u.g?"生地":"—"}</td><td class="ex-det">${dt||'<span class="ex-none">—</span>'}</td></tr>`; }).join("");
+    const rows=x.colors.map(c=>{ const u=s.cuts[c]||{f:0,b:0,g:0,det:[]}; const dn=(s.done&&s.done[c])||{d:[]}; const V='<i class="ex-ok">✓</i>'; const dt=(u.det||[]).map((d,i)=>(d||"").trim()?`<span class="${(dn.d||[])[i]?"dn":""}">${(dn.d||[])[i]?V:'<i class="ex-bx"></i>'}${DN[i]||"("+(i+1)+")"} ${E(d)}</span>`:"").join("");
+      return `<tr><td>${E(c)}</td><td class="k ${u.f?"on":""}">${u.f?"前"+(dn.f?V:'<i class="ex-bx"></i>'):"—"}</td><td class="k ${u.b?"on":""}">${u.b?"後"+(dn.b?V:'<i class="ex-bx"></i>'):"—"}</td><td class="k ${u.g?"on":""}">${u.g?"生地"+(dn.g?V:'<i class="ex-bx"></i>'):"—"}</td><td class="ex-det">${dt||'<span class="ex-none">—</span>'}</td></tr>`; }).join("");
     const im=s.img&&s.img.on?`<div class="ex-box" style="margin-top:8px"><h4>イメージカット（複数枚を同時に撮影）</h4>${s.img.n}枚${(s.img.cols||[]).length?"："+E(s.img.cols.join(" / ")):""}${s.img.note?"\n"+E(s.img.note):""}</div>`:"";
     return `<div class="ex-card">${head(x)}<div class="ex-scroll"><table class="ex-tbl"><thead><tr><th>カラー</th><th>前</th><th>後</th><th>生地</th><th>ディテール</th></tr></thead><tbody>${rows}</tbody></table></div>${im}
       ${(s.note||x.massFix)?`<div class="ex-fx">${s.note?box("","備考",s.note):""}${x.massFix?box("mass","量産修正指示",x.massFix):""}</div>`:""}</div>`; }
@@ -867,7 +867,7 @@ function wtExpoInit(){
     let body="";
     if(!L.length) body='<div class="ex-empty">条件に合う品番がありません。</div>';
     else if(S.mode==="shoot"){ const tot=L.reduce((a,x)=>a+(x.shoot.skip?0:x.shoot.cnt.t),0);
-      body=`<p class="ex-meta" style="margin:10px 0 0">表示中 ${L.length}型・${tot}カット</p>`;
+      const kk=L.reduce((a,x)=>a+(x.shoot.skip?0:(x.shoot.cnt.k||0)),0), kt=L.reduce((a,x)=>a+(x.shoot.skip?0:(x.shoot.cnt.kt||0)),0); body=`<p class="ex-meta" style="margin:10px 0 0">表示中 ${L.length}型・${tot}カット・撮影済 ${kk}/${kt}</p>`;
       for(const g of GRP){ const G=L.filter(x=>x.grp===g); if(!G.length) continue;
         body+=`<h3 class="ex-grp">${g}<small>${G.length}型・${G.reduce((a,x)=>a+(x.shoot.skip?0:x.shoot.cnt.t),0)}カット</small></h3>`+G.map(shootCard).join(""); } }
     else { let last=null; for(const x of L){ if(x.sup!==last){ last=x.sup; body+=`<h3 class="ex-grp">${E(last)}<small>${L.filter(y=>y.sup===last).length}型</small></h3>`; } body+=sampleCard(x); } }
