@@ -798,7 +798,11 @@ function wtExpoInit(){
 #expoView .ex-none{color:var(--muted)}
 #expoView details{margin-top:8px}#expoView summary{cursor:pointer;color:var(--muted);font-size:12px}
 #expoView details pre{white-space:pre-wrap;font:inherit;line-height:1.6;margin:6px 0 0;padding:8px 10px;background:var(--surface-2);border-radius:6px}
-#expoView .ex-tbl{width:100%;border-collapse:collapse;margin-top:10px;font-size:12.5px}
+#expoView{min-width:0;max-width:100%}
+#expoView .ex-card{min-width:0;overflow-wrap:anywhere}
+#expoView .ex-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:10px}
+#expoView .ex-tbl{width:100%;min-width:560px;border-collapse:collapse;font-size:12.5px}
+#expoView .ex-fx{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))!important}
 #expoView .ex-tbl th,#expoView .ex-tbl td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
 #expoView .ex-tbl th{color:var(--muted);font-weight:500;font-size:11px;white-space:nowrap}
 #expoView .ex-tbl td.k{text-align:center;width:44px;font-weight:700}
@@ -806,8 +810,8 @@ function wtExpoInit(){
 #expoView .ex-det span{display:inline-block;margin:0 10px 2px 0}
 #expoView .ex-empty{padding:30px;text-align:center;color:var(--muted)}
 #expoView .ex-pr{background:var(--ex-acc);color:#140a05;border:0;border-radius:6px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}
-@media (max-width:640px){#expoView .ex-tbl td.k{width:30px;padding:5px 2px}#expoView .ex-meta{margin-left:0;width:100%}}
-@media print{
+@media (max-width:640px){#expoView .ex-bar{flex-wrap:nowrap;overflow-x:auto}#expoView .ex-bar>*{flex:none}#expoView .ex-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}#expoView .ex-chips button{flex:none}#expoView .ex-tbl td.k{width:30px;padding:5px 2px}#expoView .ex-meta{margin-left:0;width:100%}}
+@media print{#expoView .ex-scroll{overflow:visible}#expoView .ex-tbl{min-width:0}
   body>*:not(.wrap){display:none!important}.wrap>*:not(#expoView){display:none!important}
   #expoView .ex-bar,#expoView .ex-chips{display:none!important}
   html,body{background:#fff!important}#expoView,#expoView *{color:#000!important;background:transparent!important;box-shadow:none!important}
@@ -852,7 +856,7 @@ function wtExpoInit(){
     const rows=x.colors.map(c=>{ const u=s.cuts[c]||{f:0,b:0,g:0,det:[]}; const dt=(u.det||[]).map((d,i)=>(d||"").trim()?`<span>${DN[i]||"("+(i+1)+")"} ${E(d)}</span>`:"").join("");
       return `<tr><td>${E(c)}</td><td class="k ${u.f?"on":""}">${u.f?"前":"—"}</td><td class="k ${u.b?"on":""}">${u.b?"後":"—"}</td><td class="k ${u.g?"on":""}">${u.g?"生地":"—"}</td><td class="ex-det">${dt||'<span class="ex-none">—</span>'}</td></tr>`; }).join("");
     const im=s.img&&s.img.on?`<div class="ex-box" style="margin-top:8px"><h4>イメージカット（複数枚を同時に撮影）</h4>${s.img.n}枚${(s.img.cols||[]).length?"："+E(s.img.cols.join(" / ")):""}${s.img.note?"\n"+E(s.img.note):""}</div>`:"";
-    return `<div class="ex-card">${head(x)}<table class="ex-tbl"><thead><tr><th>カラー</th><th>前</th><th>後</th><th>生地</th><th>ディテール</th></tr></thead><tbody>${rows}</tbody></table>${im}
+    return `<div class="ex-card">${head(x)}<div class="ex-scroll"><table class="ex-tbl"><thead><tr><th>カラー</th><th>前</th><th>後</th><th>生地</th><th>ディテール</th></tr></thead><tbody>${rows}</tbody></table></div>${im}
       ${(s.note||x.massFix)?`<div class="ex-fx">${s.note?box("","備考",s.note):""}${x.massFix?box("mass","量産修正指示",x.massFix):""}</div>`:""}</div>`; }
 
   function render(){
