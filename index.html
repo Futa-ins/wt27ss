@@ -806,7 +806,8 @@ function wtExpoInit(){
 #expoView .ex-tbl th,#expoView .ex-tbl td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
 #expoView .ex-tbl th{color:var(--muted);font-weight:500;font-size:11px;white-space:nowrap}
 #expoView .ex-tbl td.k{text-align:center;width:44px;font-weight:700}
-#expoView .ex-tbl td.k.on{color:var(--ex-acc);white-space:nowrap}#expoView .ex-ok{font-style:normal;color:#4ade80;font-weight:800;margin:0 3px}#expoView .ex-bx{display:inline-block;width:11px;height:11px;border:1.5px solid var(--muted);border-radius:2px;margin:0 4px;vertical-align:-1px}#expoView .ex-det span.dn{color:var(--muted)}#expoView .ex-prog{font-size:12px;color:var(--muted);margin-right:10px;border:1px solid var(--line);border-radius:4px;padding:1px 6px}#expoView .ex-prog.all{color:#4ade80;border-color:#4ade80}#expoView .ex-tbl td.k{width:64px}
+#expoView .ex-tbl td.k.on{color:var(--ex-acc);white-space:nowrap}#expoView .ex-ok{font-style:normal;color:#4ade80;font-weight:800;margin:0 3px}#expoView .ex-bx{display:inline-block;width:11px;height:11px;border:1.5px solid var(--muted);border-radius:2px;margin:0 4px;vertical-align:-1px}#expoView .ex-det span.dn{color:var(--muted)}#expoView .ex-cks{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}#expoView .ex-ck{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 11px 4px 6px;border:1px solid var(--line);border-radius:16px;background:var(--surface-2);color:var(--fg);font:inherit;font-size:12px;white-space:nowrap;cursor:pointer;touch-action:manipulation}#expoView .ex-ck i{display:inline-grid;place-items:center;width:20px;height:20px;border:1.5px solid var(--muted);border-radius:4px;font:700 13px/1 sans-serif;font-style:normal;color:#0b1a0f}#expoView .ex-ck.on{background:#163a22;border-color:#4ade80;color:#4ade80}#expoView .ex-ck.on i{background:#4ade80;border-color:#4ade80}#expoView td.ex-cc{min-width:150px}#expoView .ex-ck:disabled{opacity:.5}#expoView .ex-det span{line-height:30px}
+#expoView .ex-prog{font-size:12px;color:var(--muted);margin-right:10px;border:1px solid var(--line);border-radius:4px;padding:1px 6px}#expoView .ex-prog.all{color:#4ade80;border-color:#4ade80}#expoView .ex-tbl td.k{width:72px}
 #expoView .ex-det span{display:inline-block;margin:0 10px 2px 0}
 #expoView .ex-empty{padding:30px;text-align:center;color:var(--muted)}
 #expoView .ex-pr{background:var(--ex-acc);color:#140a05;border:0;border-radius:6px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}
@@ -823,7 +824,12 @@ function wtExpoInit(){
   const ARR={none:"未着",short:"着荷・不足あり",done:"着荷完了",nolist:"リストなし"};
   const DN=["①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩"];
   const E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  let D=null, loading=null;
+  let D=null, loading=null, SH={}, shLoaded=false, shBusy={};
+  const kOf=(x,c,q)=>x.code+"|"+c+"|"+q;
+  const isDone=(x,c,q)=>{ const k=kOf(x,c,q); if(SH[k]) return !!SH[k].d; const dn=(x.shoot.done||{})[c]||{}; if(q==="f") return !!(dn.fb!=null?dn.fb:(dn.f||dn.b)); return !!(dn.gd!=null?dn.gd:(dn.g||(dn.d||[]).some(v=>v))); };
+  const prog=x=>{ const s=x.shoot; let k=0,t=0; if(s.skip) return {k,t}; for(const c of x.colors){ const u=s.cuts[c]; if(!u) continue; const A=(u.f?1:0)+(u.b?1:0), B=(u.g?1:0)+(u.det||[]).filter(d=>(d||"").trim()).length; t+=A+B; if(A&&isDone(x,c,"f")) k+=A; if(B&&isDone(x,c,"g")) k+=B; } return {k,t}; };
+  const ckb=(x,c,q,lab)=>{ const on=isDone(x,c,q), k=kOf(x,c,q); return `<button type="button" class="ex-ck${on?" on":""}" data-ck="${E(k)}" aria-pressed="${on}" aria-label="${E(c)} ${lab} 撮影済"${shBusy[k]?" disabled":""}><i>${on?"✓":""}</i>${lab}</button>`; };
+  async function loadShots(){ try{ const r=await window.WTAPI("getExpoShots",(window.WTBOOT||{}).token||"",(window.WTBOOT||{}).adminKey||""); if(r&&r.shots){ SH=r.shots; shLoaded=true; render(); } }catch(e){ console.warn("expo shots",e); } }
   const S={mode:"sample",q:"",sup:"",grp:"",chk:""};
   try{ Object.assign(S,JSON.parse(localStorage.getItem("wt-expo-ui")||"{}")); }catch(_){}
   const save=()=>{ try{ localStorage.setItem("wt-expo-ui",JSON.stringify({mode:S.mode,sup:S.sup,grp:S.grp,chk:S.chk})); }catch(_){} };
@@ -842,7 +848,7 @@ function wtExpoInit(){
     ${x.drop?`<span class="ex-tg drop">ドロップ</span>`:""}${x.tag?`<span class="ex-tg ${x.tag==="新規"?"new":""}">${E(x.tag)}</span>`:""}
     ${x.chk==="done"||x.chk==="need"?`<span class="ex-tg ${x.chk==="done"?"ok":""}">${E(CHK[x.chk])}</span>`:""}<span class="ex-tg">${E(ARR[x.arr.state]||"")}${x.arr.t?` ${x.arr.g}/${x.arr.t}`:""}</span>
     <span class="ex-tg">${E(x.sup)}</span>${x.mat?`<span class="ex-tg">${E(x.mat)}</span>`:""}
-    ${S.mode==="shoot"?`<span class="ex-cut">${x.shoot.skip?"撮影なし":`${x.shoot.cnt.kt?`<span class="ex-prog ${x.shoot.cnt.k>=x.shoot.cnt.kt?"all":""}">撮影済 ${x.shoot.cnt.k}/${x.shoot.cnt.kt}</span>`:""}<b>${x.shoot.cnt.t}</b> カット${x.shoot.fixed?"":"（下書き）"}`}</span>`:""}</div>`; }
+    ${S.mode==="shoot"?`<span class="ex-cut">${x.shoot.skip?"撮影なし":`${(()=>{const p=prog(x); return p.t?`<span class="ex-prog ${p.k>=p.t?"all":""}">撮影済 ${p.k}/${p.t}</span>`:""})()}<b>${x.shoot.cnt.t}</b> カット${x.shoot.fixed?"":"（下書き）"}`}</span>`:""}</div>`; }
   const box=(cls,t,v)=>`<div class="ex-box ${cls}"><h4>${t}</h4>${v?E(v):'<span class="ex-none">なし</span>'}</div>`;
 
   function sampleCard(x){
@@ -853,8 +859,8 @@ function wtExpoInit(){
 
   function shootCard(x){ const s=x.shoot;
     if(s.skip) return `<div class="ex-card">${head(x)}</div>`;
-    const rows=x.colors.map(c=>{ const u=s.cuts[c]||{f:0,b:0,g:0,det:[]}; const dn=(s.done&&s.done[c])||{d:[]}; const V='<i class="ex-ok">✓</i>'; const dt=(u.det||[]).map((d,i)=>(d||"").trim()?`<span class="${(dn.d||[])[i]?"dn":""}">${(dn.d||[])[i]?V:'<i class="ex-bx"></i>'}${DN[i]||"("+(i+1)+")"} ${E(d)}</span>`:"").join("");
-      return `<tr><td>${E(c)}</td><td class="k ${u.f?"on":""}">${u.f?"前"+(dn.f?V:'<i class="ex-bx"></i>'):"—"}</td><td class="k ${u.b?"on":""}">${u.b?"後"+(dn.b?V:'<i class="ex-bx"></i>'):"—"}</td><td class="k ${u.g?"on":""}">${u.g?"生地"+(dn.g?V:'<i class="ex-bx"></i>'):"—"}</td><td class="ex-det">${dt||'<span class="ex-none">—</span>'}</td></tr>`; }).join("");
+    const rows=x.colors.map(c=>{ const u=s.cuts[c]||{f:0,b:0,g:0,det:[]}; const dt=(u.det||[]).map((d,i)=>(d||"").trim()?`<span class="${isDone(x,c,"g")?"dn":""}">${DN[i]||"("+(i+1)+")"} ${E(d)}</span>`:"").join("");
+      const hasB=u.g||(u.det||[]).some(d=>(d||"").trim()); return `<tr><td class="ex-cc"><div>${E(c)}</div><div class="ex-cks">${(u.f||u.b)?ckb(x,c,"f","前後"):""}${hasB?ckb(x,c,"g","生地・ディテール"):""}</div></td><td class="k ${u.f?"on":""}">${u.f?"前":"—"}</td><td class="k ${u.b?"on":""}">${u.b?"後":"—"}</td><td class="k ${u.g?"on":""}">${u.g?"生地":"—"}</td><td class="ex-det">${dt||'<span class="ex-none">—</span>'}</td></tr>`; }).join("");
     const im=s.img&&s.img.on?`<div class="ex-box" style="margin-top:8px"><h4>イメージカット（複数枚を同時に撮影）</h4>${s.img.n}枚${(s.img.cols||[]).length?"："+E(s.img.cols.join(" / ")):""}${s.img.note?"\n"+E(s.img.note):""}</div>`:"";
     return `<div class="ex-card">${head(x)}<div class="ex-scroll"><table class="ex-tbl"><thead><tr><th>カラー</th><th>前</th><th>後</th><th>生地</th><th>ディテール</th></tr></thead><tbody>${rows}</tbody></table></div>${im}
       ${(s.note||x.massFix)?`<div class="ex-fx">${s.note?box("","備考",s.note):""}${x.massFix?box("mass","量産修正指示",x.massFix):""}</div>`:""}</div>`; }
@@ -867,7 +873,7 @@ function wtExpoInit(){
     let body="";
     if(!L.length) body='<div class="ex-empty">条件に合う品番がありません。</div>';
     else if(S.mode==="shoot"){ const tot=L.reduce((a,x)=>a+(x.shoot.skip?0:x.shoot.cnt.t),0);
-      const kk=L.reduce((a,x)=>a+(x.shoot.skip?0:(x.shoot.cnt.k||0)),0), kt=L.reduce((a,x)=>a+(x.shoot.skip?0:(x.shoot.cnt.kt||0)),0); body=`<p class="ex-meta" style="margin:10px 0 0">表示中 ${L.length}型・${tot}カット・撮影済 ${kk}/${kt}</p>`;
+      const kk=L.reduce((a,x)=>a+prog(x).k,0), kt=L.reduce((a,x)=>a+prog(x).t,0); body=`<p class="ex-meta" style="margin:10px 0 0">表示中 ${L.length}型・${tot}カット・撮影済 ${kk}/${kt}</p>`;
       for(const g of GRP){ const G=L.filter(x=>x.grp===g); if(!G.length) continue;
         body+=`<h3 class="ex-grp">${g}<small>${G.length}型・${G.reduce((a,x)=>a+(x.shoot.skip?0:x.shoot.cnt.t),0)}カット</small></h3>`+G.map(shootCard).join(""); } }
     else { let last=null; for(const x of L){ if(x.sup!==last){ last=x.sup; body+=`<h3 class="ex-grp">${E(last)}<small>${L.filter(y=>y.sup===last).length}型</small></h3>`; } body+=sampleCard(x); } }
@@ -876,16 +882,21 @@ function wtExpoInit(){
       <select id="exChk" aria-label="チェック"><option value="">チェック：すべて</option>${Object.entries(CHK).map(([k,l])=>`<option value="${k}" ${S.chk===k?"selected":""}>${l}</option>`).join("")}</select>
       <input id="exQ" type="search" placeholder="品番・商品名で検索" value="${E(S.q)}" style="min-width:180px">
       ${S.mode==="shoot"?'<button class="ex-pr" id="exPrint">印刷</button>':""}
-      <span class="ex-meta">閲覧専用・${ats} 時点の内容（${D.items.length}品番）</span></div>
+      <span class="ex-meta">${S.mode==="shoot"?"撮影済チェックはここで入力できます（ほかは閲覧専用）":"閲覧専用"}・${ats} 時点の内容（${D.items.length}品番）</span></div>
       ${S.mode==="shoot"?`<div class="ex-chips">${[["","すべて",D.items.filter(x=>!S.sup||x.sup===S.sup).length],...GRP.map(g=>[g,g,gc(g)])].map(([k,l,n])=>`<button data-exg="${k}" aria-pressed="${S.grp===k}">${l} ${n}</button>`).join("")}</div>`:""}
       ${body}`; }
 
   async function open(){ document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",x===tb));
     [...cal.parentElement.children].forEach(c=>{ if(c!==v&&/View$/.test(c.id)) c.hidden=true; }); v.hidden=false;
-    render(); try{ await load(); render(); }catch(e){ v.innerHTML='<div class="ex-empty">展示会サンプルのデータを読み込めませんでした。ページを再読み込みしてください。</div>'; } }
+    render(); try{ await load(); render(); loadShots(); }catch(e){ v.innerHTML='<div class="ex-empty">展示会サンプルのデータを読み込めませんでした。ページを再読み込みしてください。</div>'; } }
   document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest(".tab"); if(!t) return;
     if(t===tb){ e.stopPropagation(); e.preventDefault(); open(); } else { v.hidden=true; tb.setAttribute("aria-selected","false"); } },true);
-  v.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return;
+  v.addEventListener("click",async e=>{ const b=e.target.closest("button"); if(!b) return;
+    if(b.dataset.ck){ const k=b.dataset.ck; if(shBusy[k]) return; const [code,c,q]=[k.slice(0,k.indexOf("|")),k.slice(k.indexOf("|")+1,k.lastIndexOf("|")),k.slice(k.lastIndexOf("|")+1)]; const x=D.items.find(i=>i.code===code); if(!x) return;
+      const nd=!isDone(x,c,q); const prev=SH[k]; SH[k]={d:nd?1:0,by:"",at:""}; shBusy[k]=1; render();
+      try{ const r=await window.WTAPI("setExpoShot",k,nd?1:0,(window.WTBOOT||{}).token||"",(window.WTBOOT||{}).adminKey||""); if(!r||!r.ok) throw new Error((r&&r.auth)||"保存できませんでした"); SH[k]={d:r.d,by:r.by,at:new Date().toISOString()}; }
+      catch(err){ if(prev) SH[k]=prev; else delete SH[k]; const t=document.getElementById("toast"); if(t){ t.textContent="チェックを保存できませんでした。もう一度お試しください"; t.hidden=false; setTimeout(()=>t.hidden=true,4000); } }
+      delete shBusy[k]; render(); return; }
     if(b.dataset.exm){ S.mode=b.dataset.exm; save(); render(); }
     else if(b.dataset.exg!==undefined){ S.grp=b.dataset.exg; save(); render(); }
     else if(b.id==="exPrint"){ window.print(); } });
