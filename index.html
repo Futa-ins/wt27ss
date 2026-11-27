@@ -761,6 +761,133 @@ function saveBoot(s){ try{ const st=Object.assign({},s); delete st.appKey; local
 // 裏でもう一方のシーズンも読み込んでおく（シーズン切替を速くする）
 function wtPrefetch(){ if(window.__wtPre) return; window.__wtPre=1; const o=WTSEASON==="2027SS"?"2027FW":"2027SS"; const ok=o==="2027SS"?'wt27ss-boot':'wt27ss-boot-'+o;
   fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn:"boot",args:[TOKEN,KEY],season:o})}).then(r=>r.json()).then(j=>{ const s2=j&&j.ok&&j.result; if(s2&&s2.appKey){ const st2=Object.assign({},s2); delete st2.appKey; try{ localStorage.setItem(ok,JSON.stringify({who:TOKEN+"|"+KEY,appKey:s2.appKey,state:st2,t:Date.now()})); }catch(_){} } }).catch(()=>{}); }
+// ---- 2027FW：展示会サンプル（Claudeの展示会サンプル確認ツールから書き出した閲覧用データ） ----
+function wtExpoInit(){
+  if(document.getElementById("expoView")) return;
+  const tabs=document.querySelector(".tabs"); const cal=document.getElementById("calView"); if(!tabs||!cal) return;
+  const tb=document.createElement("button"); tb.className="tab"; tb.setAttribute("role","tab"); tb.dataset.view="expo"; tb.setAttribute("aria-selected","false");
+  tb.innerHTML='Expo Sample<span class="jp">展示会サンプル</span>'; tabs.appendChild(tb);
+  const v=document.createElement("section"); v.id="expoView"; v.hidden=true; cal.parentElement.appendChild(v);
+  const st=document.createElement("style"); st.textContent=`
+#expoView{--ex-acc:var(--blaze,#ff6a2b);color:var(--fg);font-size:13px}
+#expoView .ex-bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+#expoView .ex-seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+#expoView .ex-seg button{background:transparent;color:var(--muted);border:0;padding:6px 12px;font:inherit;cursor:pointer}
+#expoView .ex-seg button[aria-pressed="true"]{background:var(--ex-acc);color:#140a05;font-weight:700}
+#expoView input,#expoView select{background:var(--surface-2);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit}
+#expoView .ex-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#expoView .ex-chips button{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:99px;padding:5px 12px;font:inherit;font-size:12px;cursor:pointer}
+#expoView .ex-chips button[aria-pressed="true"]{border-color:var(--ex-acc);background:var(--drop,#3a1f12);color:var(--fg);box-shadow:0 0 0 1px var(--ex-acc)}
+#expoView .ex-meta{color:var(--muted);font-size:12px;margin-left:auto}
+#expoView .ex-grp{font-family:var(--f-disp,inherit);letter-spacing:.06em;font-size:15px;margin:18px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--ex-acc);display:flex;gap:10px;align-items:baseline}
+#expoView .ex-grp small{font-family:var(--f-body);color:var(--muted);font-size:12px;letter-spacing:0}
+#expoView .ex-card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px}
+#expoView .ex-hd{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+#expoView .ex-code{font-family:var(--f-mono,monospace);font-weight:600;font-size:15px}
+#expoView .ex-nm{color:var(--fg)}
+#expoView .ex-tg{font-size:11px;border:1px solid var(--line);border-radius:4px;padding:0 6px;color:var(--muted)}
+#expoView .ex-tg.new{border-color:var(--ex-acc);color:var(--ex-acc)}
+#expoView .ex-tg.ok{border-color:var(--out);color:var(--out)}
+#expoView .ex-tg.drop{background:var(--none-tint);color:var(--muted)}
+#expoView .ex-cut{margin-left:auto;font-family:var(--f-mono,monospace);font-size:13px}
+#expoView .ex-cut b{font-size:18px;color:var(--ex-acc)}
+#expoView .ex-fx{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:10px}
+#expoView .ex-box{border-left:3px solid var(--line);padding:4px 10px;white-space:pre-wrap;line-height:1.6}
+#expoView .ex-box h4{margin:0 0 2px;font-size:11px;color:var(--muted);font-weight:500;letter-spacing:.04em}
+#expoView .ex-box.expo{border-color:var(--ex-acc)}#expoView .ex-box.mass{border-color:var(--out)}
+#expoView .ex-none{color:var(--muted)}
+#expoView details{margin-top:8px}#expoView summary{cursor:pointer;color:var(--muted);font-size:12px}
+#expoView details pre{white-space:pre-wrap;font:inherit;line-height:1.6;margin:6px 0 0;padding:8px 10px;background:var(--surface-2);border-radius:6px}
+#expoView .ex-tbl{width:100%;border-collapse:collapse;margin-top:10px;font-size:12.5px}
+#expoView .ex-tbl th,#expoView .ex-tbl td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+#expoView .ex-tbl th{color:var(--muted);font-weight:500;font-size:11px;white-space:nowrap}
+#expoView .ex-tbl td.k{text-align:center;width:44px;font-weight:700}
+#expoView .ex-tbl td.k.on{color:var(--ex-acc)}
+#expoView .ex-det span{display:inline-block;margin:0 10px 2px 0}
+#expoView .ex-empty{padding:30px;text-align:center;color:var(--muted)}
+#expoView .ex-pr{background:var(--ex-acc);color:#140a05;border:0;border-radius:6px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}
+@media (max-width:640px){#expoView .ex-tbl td.k{width:30px;padding:5px 2px}#expoView .ex-meta{margin-left:0;width:100%}}
+@media print{
+  body>*:not(.wrap){display:none!important}.wrap>*:not(#expoView){display:none!important}
+  #expoView .ex-bar,#expoView .ex-chips{display:none!important}
+  html,body{background:#fff!important}#expoView,#expoView *{color:#000!important;background:transparent!important;box-shadow:none!important}
+  #expoView .ex-card{border:1px solid #888;break-inside:avoid}#expoView .ex-tbl th,#expoView .ex-tbl td{border-bottom:1px solid #999}
+}`; document.head.appendChild(st);
+
+  const GRP=["ボトムス","重アウター","軽アウター","カットソー","シャツ","雑貨"];
+  const CHK={done:"チェック済",need:"要チェック",none:"未着",nolist:"リストなし"};
+  const ARR={none:"未着",short:"着荷・不足あり",done:"着荷完了",nolist:"リストなし"};
+  const DN=["①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩"];
+  const E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  let D=null, loading=null;
+  const S={mode:"sample",q:"",sup:"",grp:"",chk:""};
+  try{ Object.assign(S,JSON.parse(localStorage.getItem("wt-expo-ui")||"{}")); }catch(_){}
+  const save=()=>{ try{ localStorage.setItem("wt-expo-ui",JSON.stringify({mode:S.mode,sup:S.sup,grp:S.grp,chk:S.chk})); }catch(_){} };
+
+  async function load(){
+    if(D) return D; if(loading) return loading;
+    loading=(async()=>{ const r=await fetch("expo27fw.enc?t="+Date.now()); if(!r.ok) throw new Error("HTTP "+r.status);
+      const b=new Uint8Array(await r.arrayBuffer()); const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},CK,b.slice(12));
+      D=JSON.parse(new TextDecoder().decode(pt)); return D; })();
+    return loading; }
+
+  function list(){ const q=S.q.trim().toLowerCase();
+    return D.items.filter(x=>(!S.sup||x.sup===S.sup)&&(!S.chk||x.chk===S.chk)&&(S.mode!=="shoot"||!S.grp||x.grp===S.grp)&&(!q||(x.code+" "+x.name+" "+x.mat).toLowerCase().includes(q))); }
+
+  function head(x){ return `<div class="ex-hd"><span class="ex-code">${E(x.code)}</span><span class="ex-nm">${E(x.name)}</span>
+    ${x.drop?`<span class="ex-tg drop">ドロップ</span>`:""}${x.tag?`<span class="ex-tg ${x.tag==="新規"?"new":""}">${E(x.tag)}</span>`:""}
+    ${x.chk==="done"||x.chk==="need"?`<span class="ex-tg ${x.chk==="done"?"ok":""}">${E(CHK[x.chk])}</span>`:""}<span class="ex-tg">${E(ARR[x.arr.state]||"")}${x.arr.t?` ${x.arr.g}/${x.arr.t}`:""}</span>
+    <span class="ex-tg">${E(x.sup)}</span>${x.mat?`<span class="ex-tg">${E(x.mat)}</span>`:""}
+    ${S.mode==="shoot"?`<span class="ex-cut">${x.shoot.skip?"撮影なし":`<b>${x.shoot.cnt.t}</b> カット${x.shoot.fixed?"":"（下書き）"}`}</span>`:""}</div>`; }
+  const box=(cls,t,v)=>`<div class="ex-box ${cls}"><h4>${t}</h4>${v?E(v):'<span class="ex-none">なし</span>'}</div>`;
+
+  function sampleCard(x){
+    return `<div class="ex-card">${head(x)}<div class="ex-fx">${box("expo","展示会修正コメント",x.expoFix)}${box("mass","量産修正指示",x.massFix)}</div>
+      ${(x.fab||x.prod)?`<div class="ex-fx">${x.fab?box("","生地特徴",x.fab):""}${x.prod?box("","製品特徴",x.prod):""}</div>`:""}
+      ${x.mail?`<div class="ex-fx">${box("","メール照合："+x.mail,x.mailNote)}</div>`:""}
+      ${x.memo?`<details><summary>サンプル作成時のメモ</summary><pre>${E(x.memo)}</pre></details>`:""}</div>`; }
+
+  function shootCard(x){ const s=x.shoot;
+    if(s.skip) return `<div class="ex-card">${head(x)}</div>`;
+    const rows=x.colors.map(c=>{ const u=s.cuts[c]||{f:0,b:0,g:0,det:[]}; const dt=(u.det||[]).map((d,i)=>(d||"").trim()?`<span>${DN[i]||"("+(i+1)+")"} ${E(d)}</span>`:"").join("");
+      return `<tr><td>${E(c)}</td><td class="k ${u.f?"on":""}">${u.f?"前":"—"}</td><td class="k ${u.b?"on":""}">${u.b?"後":"—"}</td><td class="k ${u.g?"on":""}">${u.g?"生地":"—"}</td><td class="ex-det">${dt||'<span class="ex-none">—</span>'}</td></tr>`; }).join("");
+    const im=s.img&&s.img.on?`<div class="ex-box" style="margin-top:8px"><h4>イメージカット（複数枚を同時に撮影）</h4>${s.img.n}枚${(s.img.cols||[]).length?"："+E(s.img.cols.join(" / ")):""}${s.img.note?"\n"+E(s.img.note):""}</div>`:"";
+    return `<div class="ex-card">${head(x)}<table class="ex-tbl"><thead><tr><th>カラー</th><th>前</th><th>後</th><th>生地</th><th>ディテール</th></tr></thead><tbody>${rows}</tbody></table>${im}
+      ${(s.note||x.massFix)?`<div class="ex-fx">${s.note?box("","備考",s.note):""}${x.massFix?box("mass","量産修正指示",x.massFix):""}</div>`:""}</div>`; }
+
+  function render(){
+    if(!D){ v.innerHTML='<div class="ex-empty">読み込み中…</div>'; return; }
+    const L=list(); const sups=[...new Set(D.items.map(x=>x.sup))];
+    const gc=g=>D.items.filter(x=>x.grp===g&&(!S.sup||x.sup===S.sup)).length;
+    const at=new Date(D.at); const ats=`${at.getMonth()+1}/${at.getDate()} ${String(at.getHours()).padStart(2,"0")}:${String(at.getMinutes()).padStart(2,"0")}`;
+    let body="";
+    if(!L.length) body='<div class="ex-empty">条件に合う品番がありません。</div>';
+    else if(S.mode==="shoot"){ const tot=L.reduce((a,x)=>a+(x.shoot.skip?0:x.shoot.cnt.t),0);
+      body=`<p class="ex-meta" style="margin:10px 0 0">表示中 ${L.length}型・${tot}カット</p>`;
+      for(const g of GRP){ const G=L.filter(x=>x.grp===g); if(!G.length) continue;
+        body+=`<h3 class="ex-grp">${g}<small>${G.length}型・${G.reduce((a,x)=>a+(x.shoot.skip?0:x.shoot.cnt.t),0)}カット</small></h3>`+G.map(shootCard).join(""); } }
+    else { let last=null; for(const x of L){ if(x.sup!==last){ last=x.sup; body+=`<h3 class="ex-grp">${E(last)}<small>${L.filter(y=>y.sup===last).length}型</small></h3>`; } body+=sampleCard(x); } }
+    v.innerHTML=`<div class="ex-bar"><span class="ex-seg" role="group" aria-label="表示"><button data-exm="sample" aria-pressed="${S.mode==="sample"}">サンプル確認</button><button data-exm="shoot" aria-pressed="${S.mode==="shoot"}">ディテール撮影</button></span>
+      <select id="exSup" aria-label="サプライヤー"><option value="">全サプライヤー</option>${sups.map(s=>`<option ${S.sup===s?"selected":""}>${E(s)}</option>`).join("")}</select>
+      <select id="exChk" aria-label="チェック"><option value="">チェック：すべて</option>${Object.entries(CHK).map(([k,l])=>`<option value="${k}" ${S.chk===k?"selected":""}>${l}</option>`).join("")}</select>
+      <input id="exQ" type="search" placeholder="品番・商品名で検索" value="${E(S.q)}" style="min-width:180px">
+      ${S.mode==="shoot"?'<button class="ex-pr" id="exPrint">印刷</button>':""}
+      <span class="ex-meta">閲覧専用・${ats} 時点の内容（${D.items.length}品番）</span></div>
+      ${S.mode==="shoot"?`<div class="ex-chips">${[["","すべて",D.items.filter(x=>!S.sup||x.sup===S.sup).length],...GRP.map(g=>[g,g,gc(g)])].map(([k,l,n])=>`<button data-exg="${k}" aria-pressed="${S.grp===k}">${l} ${n}</button>`).join("")}</div>`:""}
+      ${body}`; }
+
+  async function open(){ document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",x===tb));
+    [...cal.parentElement.children].forEach(c=>{ if(c!==v&&/View$/.test(c.id)) c.hidden=true; }); v.hidden=false;
+    render(); try{ await load(); render(); }catch(e){ v.innerHTML='<div class="ex-empty">展示会サンプルのデータを読み込めませんでした。ページを再読み込みしてください。</div>'; } }
+  document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest(".tab"); if(!t) return;
+    if(t===tb){ e.stopPropagation(); e.preventDefault(); open(); } else { v.hidden=true; tb.setAttribute("aria-selected","false"); } },true);
+  v.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return;
+    if(b.dataset.exm){ S.mode=b.dataset.exm; save(); render(); }
+    else if(b.dataset.exg!==undefined){ S.grp=b.dataset.exg; save(); render(); }
+    else if(b.id==="exPrint"){ window.print(); } });
+  v.addEventListener("change",e=>{ if(e.target.id==="exSup"){ S.sup=e.target.value; save(); render(); } else if(e.target.id==="exChk"){ S.chk=e.target.value; save(); render(); } });
+  let qt=null; v.addEventListener("input",e=>{ if(e.target.id==="exQ"){ S.q=e.target.value; clearTimeout(qt); qt=setTimeout(()=>{ const p=e.target.selectionStart; render(); const q=document.getElementById("exQ"); if(q){ q.focus(); try{q.setSelectionRange(p,p)}catch(_){} } },250); } });
+}
 async function launch(s,appKey,quiet){ setTimeout(wtPrefetch,4000);
   const raw=Uint8Array.from(atob(appKey),c=>c.charCodeAt(0));
   CK=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"]);
@@ -768,7 +895,7 @@ async function launch(s,appKey,quiet){ setTimeout(wtPrefetch,4000);
   document.body.insertAdjacentHTML("beforeend",b.html);
   b.js=seasonCommon(patchApp(b.js)); if(WTSEASON!=="2027SS"){ b.js=fwApply(b.js,s); fwChrome(); }
   window.WTBOOT={token:TOKEN,adminKey:KEY,state:s};
-  const sc=document.createElement("script"); sc.textContent=b.js; document.body.appendChild(sc); seasonTabs(); if(s.auth==="admin"){ const ab=$("adminBadge"); if(ab) ab.hidden=false; }
+  const sc=document.createElement("script"); sc.textContent=b.js; document.body.appendChild(sc); seasonTabs(); if(WTSEASON==="2027FW"){ try{ wtExpoInit(); }catch(e){ console.warn("expo",e); } } if(s.auth==="admin"){ const ab=$("adminBadge"); if(ab) ab.hidden=false; }
   if(quiet) setTimeout(()=>{ const t=$("toast"); if(t){ t.textContent="承認されました。カレンダーを表示します"; t.hidden=false; setTimeout(()=>t.hidden=true,5000); } },300);
 }
 // 高速起動：前回の画面データ（この端末に保存）ですぐ表示し、裏で最新を取得して差し替える
