@@ -646,7 +646,7 @@ window.onerror=function(m,src,l,c,e){try{var el=document.getElementById("status"
 <script>
 (function(){
 const API="https://script.google.com/macros/s/AKfycbwL9OumzwcKSrdYD1-gvKGhwRO-2NeFGdtRfKxfIpPE1GuYC_OwaU-5jX2HXZPu0HG7/exec", BUILD="202610100120";
-const VER="2026120103";
+const VER="2026120104";
 // 画面を更新したら VER を変える。古い画面が残っていたら自動で読み直す（ホーム画面アプリ対策）
 try{ fetch(location.href,{cache:"reload"}).then(r=>r.text()).then(t=>{ const m=t.match(/const VER="(\d+)"/); if(m&&m[1]!==VER){ let done=""; try{done=sessionStorage.getItem("wtv")||"";}catch(_){} if(done!==m[1]){ try{sessionStorage.setItem("wtv",m[1]);}catch(_){} location.reload(); } } }).catch(()=>{}); }catch(_){}
 const $=id=>document.getElementById(id);
@@ -666,7 +666,16 @@ function seasonCommon(js){
     ['if(c.getAttribute("aria-disabled")==="true"){ toast("このシーズンはまだ準備中です"); return; } closeSeason();','if(c.getAttribute("aria-disabled")==="true"){ toast("このシーズンはまだ準備中です"); return; } if(c.dataset.season!==CUR_SEASON){ window.WTSWITCH(c.dataset.season); return; } closeSeason();'],
     ['localStorage.setItem("wt-season","2027SS");','localStorage.setItem("wt-season",CUR_SEASON);'],
     ['let min="2026-10", max="2027-05";','let min=window.WTCAL[0], max=window.WTCAL[1];'],
-    ['let a=new Date(2026,10,1), b=new Date(2027,7,1);\n  const ds=[tvIso(now)];','let a=new Date(+window.WTCAL[0].slice(0,4),+window.WTCAL[0].slice(5,7)-1,1), b=new Date(+window.WTCAL[1].slice(0,4),+window.WTCAL[1].slice(5,7)-1,1);\n  const ds=[];']
+    ['let a=new Date(2026,10,1), b=new Date(2027,7,1);\n  const ds=[tvIso(now)];','let a=new Date(+window.WTCAL[0].slice(0,4),+window.WTCAL[0].slice(5,7)-1,1), b=new Date(+window.WTCAL[1].slice(0,4),+window.WTCAL[1].slice(5,7)-1,1);\n  const ds=[];'],
+    ['const sale=o.sale||i.plan;','const sale=/^WT268/.test(i.c)?"":(o.sale||i.plan);'],
+    ['const fmt=s=>{const d=parse(s);','const fmt=s=>{if(!s) return window.WTSEASON==="2027FW"?"未定":"—"; const d=parse(s);'],
+    ['const monthKey=s=>s.slice(0,7);','const monthKey=s=>(s||"").slice(0,7);'],
+    ['if(st.kinds.due) out.push(','if(st.kinds.due&&e.due) out.push('],
+    ['if(st.kinds.sale) out.push(','if(st.kinds.sale&&e.sale) out.push('],
+    ['const e=eff(i); if(monthKey(e.due)<min)min=monthKey(e.due); if(monthKey(e.sale)>max)max=monthKey(e.sale);','const e=eff(i); if(e.due&&monthKey(e.due)<min)min=monthKey(e.due); if(e.sale&&monthKey(e.sale)>max)max=monthKey(e.sale);'],
+    ['const tooEarly=(e)=>e.sale<addDays(e.due,LEAD);','const tooEarly=(e)=>!!(e.sale&&e.due)&&e.sale<addDays(e.due,LEAD);'],
+    ['<tr class="mgrp"><td colspan="10">${y}年${+mo}月 ','<tr class="mgrp"><td colspan="10">${m?y+"年"+(+mo)+"月":(k==="sale"&&window.WTSEASON!=="2027FW"?"発売日なし（継続品）":"未定")} '],
+    ['for(const i of ITEMS){ if(!visible(i)) continue; const e=eff(i); (groups[e.sale]??=[]).push({i,e}); }','for(const i of ITEMS){ if(!visible(i)) continue; const e=eff(i); if(!e.sale) continue; (groups[e.sale]??=[]).push({i,e}); }']
   ];
   for(const [a,b] of R) if(js.includes(a)) js=js.split(a).join(b);
   return js;
