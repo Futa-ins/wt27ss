@@ -646,7 +646,7 @@ window.onerror=function(m,src,l,c,e){try{var el=document.getElementById("status"
 <script>
 (function(){
 const API="https://script.google.com/macros/s/AKfycbwL9OumzwcKSrdYD1-gvKGhwRO-2NeFGdtRfKxfIpPE1GuYC_OwaU-5jX2HXZPu0HG7/exec", BUILD="202610100120";
-const VER="2026120105";
+const VER="2026120401";
 // 画面を更新したら VER を変える。古い画面が残っていたら自動で読み直す（ホーム画面アプリ対策）
 try{ fetch(location.href,{cache:"reload"}).then(r=>r.text()).then(t=>{ const m=t.match(/const VER="(\d+)"/); if(m&&m[1]!==VER){ let done=""; try{done=sessionStorage.getItem("wtv")||"";}catch(_){} if(done!==m[1]){ try{sessionStorage.setItem("wtv",m[1]);}catch(_){} location.reload(); } } }).catch(()=>{}); }catch(_){}
 const $=id=>document.getElementById(id);
@@ -829,6 +829,7 @@ function wtExpoInit(){
   html,body{background:#fff!important}#expoView,#expoView *{color:#000!important;background:transparent!important;box-shadow:none!important}
   #expoView .ex-card{border:1px solid #888;break-inside:avoid}#expoView .ex-tbl th,#expoView .ex-tbl td{border-bottom:1px solid #999}
 }`; document.head.appendChild(st);
+  if(WTSEASON==="2027SS"){ wtExpoSS(v,tb,cal); return; }
 
   const GRP=["ボトムス","重アウター","軽アウター","カットソー","シャツ","雑貨"];
   const CHK={done:"チェック済",need:"要チェック",none:"未着",nolist:"リストなし"};
@@ -914,14 +915,190 @@ function wtExpoInit(){
   v.addEventListener("change",e=>{ if(e.target.id==="exSup"){ S.sup=e.target.value; save(); render(); } else if(e.target.id==="exChk"){ S.chk=e.target.value; save(); render(); } });
   let qt=null; v.addEventListener("input",e=>{ if(e.target.id==="exQ"){ S.q=e.target.value; clearTimeout(qt); qt=setTimeout(()=>{ const p=e.target.selectionStart; render(); const q=document.getElementById("exQ"); if(q){ q.focus(); try{q.setSelectionRange(p,p)}catch(_){} } },250); } });
 }
+// ---- 2027SS：展示会サンプル（ディテール撮影のみ。生地接写・ディテールのカットをサイトで編集） ----
+function wtExpoSS(v,tb,cal){
+  const E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const DN="①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲".split(""); const MAXD=19;
+  const st2=document.createElement("style"); st2.textContent=`
+#expoView .ex-th{width:56px;height:56px;object-fit:cover;border-radius:4px;border:1px solid var(--line);background:#fff;flex:none}
+#expoView .ex-hd2{display:flex;gap:10px;align-items:flex-start}
+#expoView .ex-hd2 .ex-hd{flex:1;min-width:0}
+#expoView .ex-edb{background:transparent;color:var(--ex-acc);border:1px solid var(--ex-acc);border-radius:6px;padding:5px 12px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
+#expoView .ex-edb.pri{background:var(--ex-acc);color:#140a05;font-weight:700}
+#expoView .ex-edb.sub{color:var(--muted);border-color:var(--line)}
+#expoView .ex-unset{margin-top:8px;padding:10px 12px;border:1px dashed var(--line);border-radius:6px;color:var(--muted)}
+#expoView .ex-ed{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+#expoView .ex-ecol{display:grid;grid-template-columns:minmax(90px,150px) 1fr;gap:6px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
+#expoView .ex-ecol .cn{font-weight:700;padding-top:6px;overflow-wrap:anywhere}
+#expoView .ex-erow{display:flex;gap:6px;align-items:center;margin-bottom:5px}
+#expoView .ex-erow input[type=text]{flex:1;min-width:0}
+#expoView .ex-x{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:6px;width:32px;height:32px;cursor:pointer;flex:none}
+#expoView .ex-lnk{background:transparent;border:0;color:var(--ex-acc);font:inherit;font-size:12px;cursor:pointer;padding:4px 0;margin-right:14px}
+#expoView .ex-g{display:inline-flex;align-items:center;gap:6px;margin:4px 0 6px;cursor:pointer}
+#expoView .ex-g input{width:18px;height:18px;accent-color:var(--ex-acc)}
+#expoView .ex-ebar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px}
+#expoView textarea{background:var(--surface-2);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;width:100%;min-height:52px;box-sizing:border-box}
+#expoView .ex-upd{color:var(--muted);font-size:11px;margin-top:6px}
+#expoView .ex-dets{display:flex;flex-wrap:wrap;gap:6px}
+#expoView .ex-cnt{display:inline-flex;align-items:center;gap:8px;margin-left:auto;white-space:nowrap}
+@media (max-width:640px){#expoView .ex-ecol{grid-template-columns:1fr}#expoView .ex-ecol .cn{padding-top:0}#expoView .ex-th{width:44px;height:44px}}
+@media print{#expoView .ex-edb,#expoView .ex-ed,#expoView .ex-th,#expoView .ex-unset{display:none!important}}
+`; document.head.appendChild(st2);
+
+  const TOK=()=>(window.WTBOOT||{}).token||"", AK=()=>(window.WTBOOT||{}).adminKey||"";
+  const toast=(m,ms)=>{ const t=document.getElementById("toast"); if(t){ t.textContent=m; t.hidden=false; clearTimeout(window.__exT); window.__exT=setTimeout(()=>t.hidden=true,ms||3500); } };
+  const TH={}; try{ document.querySelectorAll("#thumbStore img").forEach(im=>{ TH[im.getAttribute("data-c")]=im.getAttribute("src"); }); }catch(_){}
+  let IT=null, CUTS={}, COLS={}, SH={}, ready=false, failed=false, busy={}, ED=null;
+  const S={q:"",sup:"",grp:"",st:""};
+  try{ Object.assign(S,JSON.parse(localStorage.getItem("wt-expo-ss-ui")||"{}")); }catch(_){}
+  const saveUI=()=>{ try{ localStorage.setItem("wt-expo-ss-ui",JSON.stringify({sup:S.sup,grp:S.grp,st:S.st})); }catch(_){} };
+
+  const cutOf=c=>(CUTS[c]&&CUTS[c].v)||{};
+  const colsOf=c=>{ const L=(COLS[c]||[]).slice(); for(const k of Object.keys(cutOf(c).cols||{})) if(!L.includes(k)) L.push(k); return L.length?L:["共通"]; };
+  const kOf=(c,col,q)=>c+"|"+col+"|"+q;
+  const isOn=k=>!!(SH[k]&&SH[k].d);
+  const hasCut=c=>{ const u=cutOf(c); return Object.values(u.cols||{}).some(r=>r.g||(r.det||[]).some(d=>(d||"").trim())); };
+  const cnt=c=>{ const u=cutOf(c); let t=0,k=0; if(u.skip) return {t,k};
+    for(const col of colsOf(c)){ const r=(u.cols||{})[col]; if(!r) continue;
+      if(r.g){ t++; if(isOn(kOf(c,col,"g"))) k++; }
+      (r.det||[]).forEach((d,i)=>{ if((d||"").trim()){ t++; if(isOn(kOf(c,col,"d"+(i+1)))) k++; } }); }
+    return {t,k}; };
+  const stOf=x=>{ const u=cutOf(x.c); if(u.skip) return "skip"; if(!hasCut(x.c)) return "none"; const p=cnt(x.c); return p.k>=p.t?"done":"todo"; };
+
+  async function load(){
+    IT=(window.WTITEMS||[]).slice();
+    const [a,b]=await Promise.all([window.WTAPI("getExpoCuts",TOK(),AK()),window.WTAPI("getExpoShots",TOK(),AK())]);
+    if(!a||!a.cuts) throw new Error((a&&a.auth)||"no data");
+    CUTS=a.cuts||{}; COLS=a.colors||{}; SH=(b&&b.shots)||{}; ready=true; }
+
+  function list(){ const q=S.q.trim().toLowerCase();
+    return IT.filter(x=>(!S.sup||x.sup===S.sup)&&(!S.grp||x.cat===S.grp)&&(!S.st||stOf(x)===S.st)&&(!q||(x.c+" "+x.n).toLowerCase().includes(q))); }
+
+  const ck=(c,col,q,lab)=>{ const k=kOf(c,col,q), on=isOn(k);
+    return `<button type="button" class="ex-ck${on?" on":""}" data-ck="${E(k)}" aria-pressed="${on}" aria-label="${E(col)} ${E(lab)} 撮影済"${busy[k]?" disabled":""}><i>${on?"✓":""}</i>${E(lab)}</button>`; };
+
+  function head(x){ const u=cutOf(x.c), p=cnt(x.c), s=stOf(x);
+    return `<div class="ex-hd2">${TH[x.c]?`<img class="ex-th" src="${TH[x.c]}" alt="" loading="lazy">`:""}<div class="ex-hd"><span class="ex-code">${E(x.c)}</span><span class="ex-nm">${E(x.n)}</span>
+      <span class="ex-tg">${E(x.cat)}</span><span class="ex-tg">${E(x.line||"")}</span><span class="ex-tg">${E(x.sup)}</span>
+      <span class="ex-cnt">${s==="skip"?'<span class="ex-tg">撮影なし</span>':p.t?`<span class="ex-prog ${p.k>=p.t?"all":""}">撮影済 ${p.k}/${p.t}</span><span class="ex-cut"><b>${p.t}</b> カット</span>`:""}
+      ${ED&&ED.c===x.c?"":`<button type="button" class="ex-edb" data-act="edit" data-c="${E(x.c)}">${hasCut(x.c)||u.skip?"編集":"＋ カットを登録"}</button>`}</span></div></div>`; }
+
+  function viewBody(x){ const u=cutOf(x.c), meta=CUTS[x.c];
+    const upd=meta&&meta.by?`<div class="ex-upd">最終更新：${E(meta.by)}${meta.at?"・"+E(new Date(meta.at).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})):""}</div>`:"";
+    if(u.skip) return (u.note?`<div class="ex-fx">${`<div class="ex-box"><h4>備考</h4>${E(u.note)}</div>`}</div>`:"")+upd;
+    if(!hasCut(x.c)) return `<div class="ex-unset">カット未設定（「＋ カットを登録」から生地接写・ディテールを入れてください）</div>`;
+    const rows=colsOf(x.c).map(col=>{ const r=(u.cols||{})[col]; if(!r) return "";
+      const dets=(r.det||[]).map((d,i)=>(d||"").trim()?ck(x.c,col,"d"+(i+1),(DN[i]||"("+(i+1)+")")+" "+d):"").join("");
+      if(!r.g&&!dets) return "";
+      return `<tr><td class="ex-cc"><div>${E(col)}</div></td><td>${r.g?ck(x.c,col,"g","生地接写"):'<span class="ex-none">—</span>'}</td><td><div class="ex-dets">${dets||'<span class="ex-none">—</span>'}</div></td></tr>`; }).join("");
+    return `<div class="ex-scroll"><table class="ex-tbl"><thead><tr><th>カラー</th><th>生地接写</th><th>ディテール</th></tr></thead><tbody>${rows}</tbody></table></div>
+      ${u.note?`<div class="ex-fx"><div class="ex-box"><h4>備考</h4>${E(u.note)}</div></div>`:""}${upd}`; }
+
+  // ---- 編集 ----
+  function startEdit(c){ const u=cutOf(c); const cols={};
+    for(const col of colsOf(c)){ const r=(u.cols||{})[col]||{}; cols[col]={g:!!r.g,items:(r.det||[]).map((t,i)=>({i,t:t||""})).filter(o=>o.t.trim())}; }
+    ED={c,skip:!!u.skip,note:u.note||"",cols}; }
+  function editBody(x){ const d=ED;
+    const rows=colsOf(x.c).map(col=>{ const r=d.cols[col]||(d.cols[col]={g:false,items:[]});
+      return `<div class="ex-ecol"><div class="cn">${E(col)}</div><div>
+        <label class="ex-g"><input type="checkbox" data-eg="${E(col)}" ${r.g?"checked":""}>生地接写</label>
+        ${r.items.map((o,n)=>`<div class="ex-erow"><span>${DN[n]||"("+(n+1)+")"}</span><input type="text" maxlength="80" data-et="${E(col)}" data-n="${n}" value="${E(o.t)}" placeholder="例：フロントファスナー・引き手"><button type="button" class="ex-x" data-act="del" data-col="${E(col)}" data-n="${n}" aria-label="このディテールを削除">×</button></div>`).join("")}
+        <button type="button" class="ex-lnk" data-act="add" data-col="${E(col)}">＋ ディテールを追加</button>${colsOf(x.c).length>1?`<button type="button" class="ex-lnk" data-act="copy" data-col="${E(col)}">このカラーの内容を全カラーにコピー</button>`:""}
+      </div></div>`; }).join("");
+    return `<div class="ex-ed">${d.skip?"":rows}
+      <label class="ex-g" style="margin-top:10px"><input type="checkbox" data-eskip ${d.skip?"checked":""}>この品番は撮影なし</label>
+      <div style="margin-top:6px"><textarea data-enote maxlength="1000" placeholder="備考（撮影時の注意など）">${E(d.note)}</textarea></div>
+      <div class="ex-ebar"><button type="button" class="ex-edb pri" data-act="save">保存</button><button type="button" class="ex-edb sub" data-act="cancel">キャンセル</button><span class="ex-meta" style="margin-left:0">保存するとサイトを見ている全員に反映されます</span></div></div>`; }
+  async function saveEdit(){ const d=ED, c=d.c, old=cutOf(c); const nv={cols:{}};
+    if(d.skip) nv.skip=1; if(d.note.trim()) nv.note=d.note.trim();
+    const offs=[];
+    for(const col of colsOf(c)){ const r=d.cols[col]; if(!r) continue;
+      const oldDet=((old.cols||{})[col]||{}).det||[]; const det=[]; const keep=r.items.filter(o=>o.t.trim());
+      const used=new Set(keep.filter(o=>o.i!=null).map(o=>o.i));
+      let free=0; for(const o of keep){ let i=o.i; if(i==null){ while(used.has(free)) free++; i=free; used.add(i); } if(i<MAXD) det[i]=o.t.trim(); }
+      for(let i=0;i<det.length;i++) if(det[i]==null) det[i]="";
+      // 内容が変わった・消えたスロットの撮影済チェックは外す
+      for(let i=0;i<Math.max(oldDet.length,det.length);i++){ const a=(oldDet[i]||"").trim(), b=(det[i]||"").trim(); if(a&&a!==b&&isOn(kOf(c,col,"d"+(i+1)))) offs.push(kOf(c,col,"d"+(i+1))); }
+      if(!r.g&&((old.cols||{})[col]||{}).g&&isOn(kOf(c,col,"g"))) offs.push(kOf(c,col,"g"));
+      if(r.g||det.some(t=>t)) nv.cols[col]=Object.assign(r.g?{g:1}:{},det.length?{det}:{}); }
+    if(keepTooMany(nv)){ toast("ディテールは1カラー19個までです"); return; }
+    const prev=CUTS[c]; CUTS[c]={v:nv,by:"保存中…",at:""}; ED=null; render();
+    try{ const r=await window.WTAPI("setExpoCut",c,JSON.stringify(nv),TOK(),AK()); if(!r||!r.ok) throw new Error((r&&r.auth)||"error");
+      CUTS[c]={v:nv,by:r.by,at:r.at}; toast(`${c} のカットを保存しました`);
+      for(const k of offs){ SH[k]={d:0,by:"",at:""}; window.WTAPI("setExpoShot",k,0,TOK(),AK()).catch(()=>{}); } }
+    catch(e){ if(prev) CUTS[c]=prev; else delete CUTS[c]; toast("保存できませんでした。もう一度お試しください",5000); }
+    render(); }
+  const keepTooMany=nv=>Object.values(nv.cols).some(r=>(r.det||[]).length>MAXD);
+
+  function render(){
+    if(failed){ v.innerHTML='<div class="ex-empty">展示会サンプルのデータを読み込めませんでした。ページを再読み込みしてください。</div>'; return; }
+    if(!ready){ v.innerHTML='<div class="ex-empty">読み込み中…</div>'; return; }
+    const ae=document.activeElement, keep=ae&&v.contains(ae)&&ae.matches("input[type=text],textarea,input[type=search]")?{sel:ae.dataset.et!=null?`[data-et="${CSS.escape(ae.dataset.et)}"][data-n="${ae.dataset.n}"]`:ae.id?"#"+ae.id:"[data-enote]",p:ae.selectionStart}:null;
+    const L=list(); const sups=[...new Set(IT.map(x=>x.sup))]; const grps=[...new Set(IT.map(x=>x.cat))];
+    const base=IT.filter(x=>!S.sup||x.sup===S.sup);
+    const nSet=IT.filter(x=>hasCut(x.c)).length;
+    let tot=0,kk=0; for(const x of L){ const p=cnt(x.c); tot+=p.t; kk+=p.k; }
+    let body=`<p class="ex-meta" style="margin:10px 0 0">表示中 ${L.length}型・${tot}カット・撮影済 ${kk}/${tot}</p>`;
+    if(!L.length) body+='<div class="ex-empty">条件に合う品番がありません。</div>';
+    for(const g of grps){ const G=L.filter(x=>x.cat===g); if(!G.length) continue;
+      body+=`<h3 class="ex-grp">${E(g)}<small>${G.length}型・${G.reduce((a,x)=>a+cnt(x.c).t,0)}カット</small></h3>`
+        +G.map(x=>`<div class="ex-card" data-card="${E(x.c)}">${head(x)}${ED&&ED.c===x.c?editBody(x):viewBody(x)}</div>`).join(""); }
+    v.innerHTML=`<div class="ex-bar"><span class="ex-seg" role="group" aria-label="表示"><button aria-pressed="true">ディテール撮影</button></span>
+      <select id="exSup" aria-label="サプライヤー"><option value="">全サプライヤー</option>${sups.map(s=>`<option ${S.sup===s?"selected":""}>${E(s)}</option>`).join("")}</select>
+      <select id="exSt" aria-label="状態"><option value="">状態：すべて</option>${[["none","カット未設定"],["todo","撮影残りあり"],["done","撮影完了"],["skip","撮影なし"]].map(([k,l])=>`<option value="${k}" ${S.st===k?"selected":""}>${l}</option>`).join("")}</select>
+      <input id="exQ" type="search" placeholder="品番・商品名で検索" value="${E(S.q)}" style="min-width:180px">
+      <button class="ex-pr" id="exPrint">印刷</button>
+      <span class="ex-meta">生地接写・ディテールのカットと撮影済チェックはここで入力できます・カット登録済 ${nSet}/${IT.length}品番</span></div>
+      <div class="ex-chips">${[["","すべて",base.length],...grps.map(g=>[g,g,base.filter(x=>x.cat===g).length])].map(([k,l,n])=>`<button data-exg="${E(k)}" aria-pressed="${S.grp===k}">${E(l)} ${n}</button>`).join("")}</div>
+      ${body}`;
+    if(keep){ const el=v.querySelector(keep.sel); if(el){ el.focus(); try{ el.setSelectionRange(keep.p,keep.p); }catch(_){} } } }
+
+  async function open(){ document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",x===tb));
+    [...cal.parentElement.children].forEach(c=>{ if(c!==v&&/View$/.test(c.id)) c.hidden=true; }); v.hidden=false;
+    render(); if(ready) return; try{ failed=false; await load(); }catch(e){ console.warn("expo ss",e); failed=true; } render(); }
+  document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest(".tab"); if(!t) return;
+    if(t===tb){ e.stopPropagation(); e.preventDefault(); open(); } else { v.hidden=true; tb.setAttribute("aria-selected","false"); } },true);
+
+  v.addEventListener("click",async e=>{ const b=e.target.closest("button"); if(!b) return;
+    if(b.dataset.ck){ const k=b.dataset.ck; if(busy[k]) return; const nd=!isOn(k), prev=SH[k];
+      SH[k]={d:nd?1:0,by:"",at:""}; busy[k]=1; render();
+      try{ const r=await window.WTAPI("setExpoShot",k,nd?1:0,TOK(),AK()); if(!r||!r.ok) throw new Error((r&&r.auth)||"err"); SH[k]={d:r.d,by:r.by,at:new Date().toISOString()}; }
+      catch(err){ if(prev) SH[k]=prev; else delete SH[k]; toast("チェックを保存できませんでした。もう一度お試しください",4000); }
+      delete busy[k]; render(); return; }
+    const act=b.dataset.act;
+    if(act==="edit"){ if(ED&&ED.c!==b.dataset.c){ toast(`${ED.c} を編集中です。保存かキャンセルをしてください`); const el=v.querySelector(`[data-card="${CSS.escape(ED.c)}"]`); if(el) el.scrollIntoView({block:"center"}); return; }
+      startEdit(b.dataset.c); render(); const f=v.querySelector(`[data-card="${CSS.escape(b.dataset.c)}"] input[type=text]`); if(f) f.focus(); return; }
+    if(!ED) { if(b.dataset.exg!==undefined){ S.grp=b.dataset.exg; saveUI(); render(); } else if(b.id==="exPrint") window.print(); return; }
+    if(b.dataset.exg!==undefined){ S.grp=b.dataset.exg; saveUI(); render(); return; }
+    if(b.id==="exPrint"){ window.print(); return; }
+    const col=b.dataset.col;
+    if(act==="add"){ const r=ED.cols[col]; if(r.items.length>=MAXD){ toast("ディテールは1カラー19個までです"); return; } r.items.push({i:null,t:""}); render();
+      const f=v.querySelector(`[data-et="${CSS.escape(col)}"][data-n="${r.items.length-1}"]`); if(f) f.focus(); }
+    else if(act==="del"){ ED.cols[col].items.splice(+b.dataset.n,1); render(); }
+    else if(act==="copy"){ const src=ED.cols[col]; const its=src.items.filter(o=>o.t.trim()).map(o=>o.t);
+      for(const o of colsOf(ED.c)){ if(o===col) continue; const r=ED.cols[o]||(ED.cols[o]={g:false,items:[]});
+        r.g=src.g; const ex=r.items.filter(x=>x.t.trim()); r.items=its.map((t,n)=>ex[n]&&ex[n].t===t?ex[n]:{i:ex[n]?ex[n].i:null,t}); }
+      render(); toast(`${col} の内容を全カラーにコピーしました（保存で確定）`); }
+    else if(act==="cancel"){ ED=null; render(); }
+    else if(act==="save"){ saveEdit(); } });
+  v.addEventListener("change",e=>{ const t=e.target;
+    if(t.id==="exSup"){ S.sup=t.value; saveUI(); render(); } else if(t.id==="exSt"){ S.st=t.value; saveUI(); render(); }
+    else if(ED&&t.dataset.eg!=null){ ED.cols[t.dataset.eg].g=t.checked; }
+    else if(ED&&t.hasAttribute("data-eskip")){ ED.skip=t.checked; render(); } });
+  let qt=null; v.addEventListener("input",e=>{ const t=e.target;
+    if(t.id==="exQ"){ S.q=t.value; clearTimeout(qt); qt=setTimeout(render,250); }
+    else if(ED&&t.dataset.et!=null){ ED.cols[t.dataset.et].items[+t.dataset.n].t=t.value; }
+    else if(ED&&t.hasAttribute("data-enote")){ ED.note=t.value; } });
+  v.addEventListener("keydown",e=>{ const t=e.target; if(ED&&e.key==="Enter"&&t.dataset&&t.dataset.et!=null){ e.preventDefault(); const r=ED.cols[t.dataset.et]; if(+t.dataset.n===r.items.length-1&&t.value.trim()&&r.items.length<MAXD){ r.items.push({i:null,t:""}); render(); const f=v.querySelector(`[data-et="${CSS.escape(t.dataset.et)}"][data-n="${r.items.length-1}"]`); if(f) f.focus(); } } });
+}
 async function launch(s,appKey,quiet){ setTimeout(wtPrefetch,4000);
   const raw=Uint8Array.from(atob(appKey),c=>c.charCodeAt(0));
   CK=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"]);
   const b=JSON.parse(new TextDecoder().decode(await dec("app.enc")));
   document.body.insertAdjacentHTML("beforeend",b.html);
-  b.js=seasonCommon(patchApp(b.js)); if(WTSEASON!=="2027SS"){ b.js=fwApply(b.js,s); fwChrome(); }
+  b.js=seasonCommon(patchApp(b.js)); if(WTSEASON==="2027SS") b.js=b.js.replace("setInterval(()=>{ if(AUTHED","window.WTITEMS=ITEMS;\nsetInterval(()=>{ if(AUTHED"); if(WTSEASON!=="2027SS"){ b.js=fwApply(b.js,s); fwChrome(); }
   window.WTBOOT={token:TOKEN,adminKey:KEY,state:s};
-  const sc=document.createElement("script"); sc.textContent=b.js; document.body.appendChild(sc); seasonTabs(); if(WTSEASON==="2027FW"){ try{ wtExpoInit(); }catch(e){ console.warn("expo",e); } } if(s.auth==="admin"){ const ab=$("adminBadge"); if(ab) ab.hidden=false; }
+  const sc=document.createElement("script"); sc.textContent=b.js; document.body.appendChild(sc); seasonTabs(); if(WTSEASON==="2027FW"||WTSEASON==="2027SS"){ try{ wtExpoInit(); }catch(e){ console.warn("expo",e); } } if(s.auth==="admin"){ const ab=$("adminBadge"); if(ab) ab.hidden=false; }
   if(quiet) setTimeout(()=>{ const t=$("toast"); if(t){ t.textContent="承認されました。カレンダーを表示します"; t.hidden=false; setTimeout(()=>t.hidden=true,5000); } },300);
 }
 // 高速起動：前回の画面データ（この端末に保存）ですぐ表示し、裏で最新を取得して差し替える
