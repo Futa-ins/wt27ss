@@ -646,7 +646,7 @@ window.onerror=function(m,src,l,c,e){try{var el=document.getElementById("status"
 <script>
 (function(){
 const API="https://script.google.com/macros/s/AKfycbwL9OumzwcKSrdYD1-gvKGhwRO-2NeFGdtRfKxfIpPE1GuYC_OwaU-5jX2HXZPu0HG7/exec", BUILD="202610100120";
-const VER="2026120431";
+const VER="2026120440";
 // 画面を更新したら VER を変える。古い画面が残っていたら自動で読み直す（ホーム画面アプリ対策）
 try{ fetch(location.href,{cache:"reload"}).then(r=>r.text()).then(t=>{ const m=t.match(/const VER="(\d+)"/); if(m&&m[1]!==VER){ let done=""; try{done=sessionStorage.getItem("wtv")||"";}catch(_){} if(done!==m[1]){ try{sessionStorage.setItem("wtv",m[1]);}catch(_){} location.reload(); } } }).catch(()=>{}); }catch(_){}
 const $=id=>document.getElementById(id);
@@ -1060,7 +1060,7 @@ function wtExpoSS(v,tb,cal){
     return `<div class="ex-ed">${d.skip?"":rows}
       <label class="ex-g" style="margin-top:10px"><input type="checkbox" data-eskip ${d.skip?"checked":""}>この品番は撮影なし</label>
       <div style="margin-top:6px"><textarea data-enote maxlength="1000" placeholder="備考（撮影時の注意など）">${E(d.note)}</textarea></div>
-      <div class="ex-ebar"><button type="button" class="ex-edb pri" data-act="close">閉じる</button><span class="ex-meta" id="exAst" style="margin-left:0">${E(AS_MSG)}</span></div></div>`; }
+      <div class="ex-ebar"><button type="button" class="ex-edb pri" data-act="save">保存</button><button type="button" class="ex-edb sub" data-act="close">閉じる</button><span class="ex-meta" id="exAst" style="margin-left:0">${E(AS_MSG)}</span></div></div>`; }
   let AS_T=null, AS_Q=Promise.resolve(), AS_MSG="変更は自動で保存されます（サイトを見ている全員に反映）";
   const asStat=m=>{ AS_MSG=m; const s=document.getElementById("exAst"); if(s) s.textContent=m; };
   function queueSave(){ if(!ED) return; clearTimeout(AS_T); asStat("編集中…（自動保存します）"); const d=ED; AS_T=setTimeout(()=>{ AS_T=null; AS_Q=AS_Q.then(()=>saveEdit(d)).catch(()=>{}); },1000); }
@@ -1078,12 +1078,12 @@ function wtExpoSS(v,tb,cal){
       if(!r.g&&((old.cols||{})[col]||{}).g&&isOn(kOf(c,col,"g"))) offs.push(kOf(c,col,"g"));
       if(r.g||det.some(t=>t)) nv.cols[col]=Object.assign(r.g?{g:1}:{},det.length?{det}:{}); }
     if(keepTooMany(nv)){ toast("ディテールは1カラー19個までです"); asStat("ディテールは1カラー19個までです（保存していません）"); return; }
-    if(JSON.stringify(nv)===JSON.stringify(old)){ if(ED===d) asStat("保存済み"); return; }
+    if(JSON.stringify(nv)===JSON.stringify(old)){ if(ED===d) asStat("保存済み"); return true; }
     const live=()=>ED===d; if(live()) asStat("保存中…");
     try{ const r=await window.WTAPI("setExpoCut",c,JSON.stringify(nv),TOK(),AK()); if(!r||!r.ok) throw new Error((r&&r.auth)||"error");
       CUTS[c]={v:nv,by:r.by,at:r.at};
       for(const k of offs){ SH[k]={d:0,by:"",at:""}; window.WTAPI("setExpoShot",k,0,TOK(),AK()).catch(()=>{}); }
-      if(live()) asStat("自動保存しました（"+new Date().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"})+"）"); else render(); }
+      if(live()) asStat("自動保存しました（"+new Date().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"})+"）"); else render(); return true; }
     catch(e){ toast(c+" を保存できませんでした。通信状況を確認してください",5000); if(live()) asStat("保存できませんでした。もう一度変更すると再保存します"); else render(); } }
   const keepTooMany=nv=>Object.values(nv.cols).some(r=>(r.det||[]).length>MAXD);
 
@@ -1137,6 +1137,7 @@ function wtExpoSS(v,tb,cal){
       for(const o of colsOf(ED.c)){ if(o===col) continue; const r=ED.cols[o]||(ED.cols[o]={g:false,items:[]});
         r.g=src.g; const ex=r.items.filter(x=>x.t.trim()); r.items=its.map((t,n)=>ex[n]&&ex[n].t===t?ex[n]:{i:ex[n]?ex[n].i:null,t}); }
       render(); queueSave(); toast(`${col} の内容を全カラーにコピーしました`); }
+    else if(act==="save"){ const d=ED; clearTimeout(AS_T); AS_T=null; ED=null; render(); AS_Q=AS_Q.then(()=>saveEdit(d)).then(ok=>{ if(ok) toast(`${d.c} を保存しました`); }).catch(()=>{}); }
     else if(act==="close"){ flushSave(); ED=null; render(); } });
   v.addEventListener("change",e=>{ const t=e.target;
     if(t.id==="exSup"){ S.sup=t.value; saveUI(); render(); } else if(t.id==="exSt"){ S.st=t.value; saveUI(); render(); }
