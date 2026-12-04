@@ -646,7 +646,7 @@ window.onerror=function(m,src,l,c,e){try{var el=document.getElementById("status"
 <script>
 (function(){
 const API="https://script.google.com/macros/s/AKfycbwL9OumzwcKSrdYD1-gvKGhwRO-2NeFGdtRfKxfIpPE1GuYC_OwaU-5jX2HXZPu0HG7/exec", BUILD="202610100120";
-const VER="2026120430";
+const VER="2026120431";
 // 画面を更新したら VER を変える。古い画面が残っていたら自動で読み直す（ホーム画面アプリ対策）
 try{ fetch(location.href,{cache:"reload"}).then(r=>r.text()).then(t=>{ const m=t.match(/const VER="(\d+)"/); if(m&&m[1]!==VER){ let done=""; try{done=sessionStorage.getItem("wtv")||"";}catch(_){} if(done!==m[1]){ try{sessionStorage.setItem("wtv",m[1]);}catch(_){} location.reload(); } } }).catch(()=>{}); }catch(_){}
 const $=id=>document.getElementById(id);
@@ -827,8 +827,8 @@ function wtExpoInit(){
 #expoView .ex-tg.new{border-color:var(--ex-acc);color:var(--ex-acc)}
 #expoView .ex-tg.ok{border-color:var(--out);color:var(--out)}
 #expoView .ex-tg.drop{background:var(--none-tint);color:var(--muted)}
-#expoView .ex-cut{margin-left:auto;font-family:var(--f-mono,monospace);font-size:13px}
-#expoView .ex-cut b{font-size:18px;color:var(--ex-acc)}
+#expoView .ex-cut{margin-left:auto;font-family:var(--f-mono,monospace);font-size:15px;font-weight:600}
+#expoView .ex-cut b{font-size:26px;color:var(--ex-acc)}
 #expoView .ex-fx{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:10px}
 #expoView .ex-box{border-left:3px solid var(--line);padding:4px 10px;white-space:pre-wrap;line-height:1.6}
 #expoView .ex-box h4{margin:0 0 2px;font-size:11px;color:var(--muted);font-weight:500;letter-spacing:.04em}
@@ -845,7 +845,7 @@ function wtExpoInit(){
 #expoView .ex-tbl th{color:var(--muted);font-weight:500;font-size:11px;white-space:nowrap}
 #expoView .ex-tbl td.k{text-align:center;width:44px;font-weight:700}
 #expoView .ex-tbl td.k.on{color:var(--ex-acc);white-space:nowrap}#expoView .ex-ok{font-style:normal;color:#4ade80;font-weight:800;margin:0 3px}#expoView .ex-bx{display:inline-block;width:11px;height:11px;border:1.5px solid var(--muted);border-radius:2px;margin:0 4px;vertical-align:-1px}#expoView .ex-det span.dn{color:var(--muted)}#expoView .ex-cks{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}#expoView .ex-ck{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 11px 4px 6px;border:1px solid var(--line);border-radius:16px;background:var(--surface-2);color:var(--fg);font:inherit;font-size:12px;white-space:nowrap;cursor:pointer;touch-action:manipulation}#expoView .ex-ck i{display:inline-grid;place-items:center;width:20px;height:20px;border:1.5px solid var(--muted);border-radius:4px;font:700 13px/1 sans-serif;font-style:normal;color:#0b1a0f}#expoView .ex-ck.on{background:#163a22;border-color:#4ade80;color:#4ade80}#expoView .ex-ck.on i{background:#4ade80;border-color:#4ade80}#expoView td.ex-cc{min-width:150px}#expoView .ex-ck:disabled{opacity:.5}#expoView .ex-det span{line-height:30px}
-#expoView .ex-prog{font-size:12px;color:var(--muted);margin-right:10px;border:1px solid var(--line);border-radius:4px;padding:1px 6px}#expoView .ex-prog.all{color:#4ade80;border-color:#4ade80}#expoView .ex-tbl td.k{width:72px}
+#expoView .ex-prog{font-size:16px;font-weight:600;font-family:var(--f-mono,monospace);color:var(--fg);margin-right:10px;border:1px solid var(--line);border-radius:5px;padding:3px 10px}#expoView .ex-sum{font-size:15px!important;color:var(--fg)!important}#expoView .ex-sum b{font-size:20px;font-family:var(--f-mono,monospace);color:var(--ex-acc);margin:0 2px}#expoView .ex-prog.all{color:#4ade80;border-color:#4ade80}#expoView .ex-tbl td.k{width:72px}
 #expoView .ex-det span{display:inline-block;margin:0 10px 2px 0}
 #expoView .ex-empty{padding:30px;text-align:center;color:var(--muted)}
 #expoView .ex-pr{background:var(--ex-acc);color:#140a05;border:0;border-radius:6px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}
@@ -1095,7 +1095,7 @@ function wtExpoSS(v,tb,cal){
     const base=IT.filter(x=>!S.sup||x.sup===S.sup);
     const nSet=IT.filter(x=>hasCut(x.c)).length;
     let tot=0,kk=0; for(const x of L){ const p=cnt(x.c); tot+=p.t; kk+=p.k; }
-    let body=`<p class="ex-meta" style="margin:10px 0 0">表示中 ${L.length}型・${tot}カット・撮影済 ${kk}/${tot}</p>`;
+    let body=`<p class="ex-meta ex-sum" style="margin:10px 0 0">表示中 <b>${L.length}</b>型・総 <b>${tot}</b>カット・撮影済 <b>${kk}</b>/${tot}</p>`;
     if(!L.length) body+='<div class="ex-empty">条件に合う品番がありません。</div>';
     for(const g of grps){ const G=L.filter(x=>x.cat===g); if(!G.length) continue;
       body+=`<h3 class="ex-grp">${E(g)}<small>${G.length}型・${G.reduce((a,x)=>a+cnt(x.c).t,0)}カット</small></h3>`
