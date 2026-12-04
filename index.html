@@ -646,7 +646,7 @@ window.onerror=function(m,src,l,c,e){try{var el=document.getElementById("status"
 <script>
 (function(){
 const API="https://script.google.com/macros/s/AKfycbwL9OumzwcKSrdYD1-gvKGhwRO-2NeFGdtRfKxfIpPE1GuYC_OwaU-5jX2HXZPu0HG7/exec", BUILD="202610100120";
-const VER="2026120420";
+const VER="2026120430";
 // 画面を更新したら VER を変える。古い画面が残っていたら自動で読み直す（ホーム画面アプリ対策）
 try{ fetch(location.href,{cache:"reload"}).then(r=>r.text()).then(t=>{ const m=t.match(/const VER="(\d+)"/); if(m&&m[1]!==VER){ let done=""; try{done=sessionStorage.getItem("wtv")||"";}catch(_){} if(done!==m[1]){ try{sessionStorage.setItem("wtv",m[1]);}catch(_){} location.reload(); } } }).catch(()=>{}); }catch(_){}
 const $=id=>document.getElementById(id);
@@ -783,12 +783,21 @@ function wtExModal(html){ let m=document.getElementById("exModal");
 #exModal .ex-mt{width:100%;min-width:0;border-collapse:collapse;margin:14px 0 4px}#exModal .ex-mt th{width:96px;text-align:left;color:var(--muted,#a49a92);font-weight:500;font-size:12px;padding:5px 8px 5px 0;vertical-align:top;border-bottom:1px solid var(--line,#2f2a27)}#exModal .ex-mt td{padding:5px 0;border-bottom:1px solid var(--line,#2f2a27)}
 #exModal .ex-fx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px;margin-top:10px}#exModal .ex-box{border-left:3px solid var(--line,#2f2a27);padding:4px 10px;white-space:pre-wrap;line-height:1.6}#exModal .ex-box h4{margin:0 0 2px;font-size:11px;color:var(--muted,#a49a92);font-weight:500}#exModal .ex-box.expo{border-color:var(--blaze,#ff6a2b)}#exModal .ex-box.mass{border-color:var(--out,#4fa6bc)}#exModal .ex-none{color:var(--muted,#a49a92)}
 #exModal details{margin-top:10px}#exModal summary{cursor:pointer;color:var(--muted,#a49a92);font-size:12px}#exModal pre{white-space:pre-wrap;font:inherit;line-height:1.6;margin:6px 0 0;padding:8px 10px;background:var(--surface-2,#1f1c1a);border-radius:6px}
+#exModal .ex-gal{margin-top:12px}#exModal .ex-gal:empty{display:none}#exModal .ex-gmain{display:block;width:100%;max-height:min(56vh,460px);object-fit:contain;background:#fff;border-radius:8px}#exModal .ex-gstrip{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:4px}#exModal .ex-gstrip button{flex:none;width:58px;height:58px;padding:0;border:2px solid transparent;border-radius:6px;background:#fff;cursor:pointer;overflow:hidden}#exModal .ex-gstrip button.on{border-color:var(--blaze,#ff6a2b)}#exModal .ex-gstrip img{width:100%;height:100%;object-fit:contain;display:block}#exModal .ex-gload{color:var(--muted,#a49a92);font-size:12px;padding:6px 0}
 @media (max-width:640px){#exModal{padding:0;align-items:flex-end}#exModal .ex-mbox{border-radius:12px 12px 0 0;max-height:88vh}#exModal .ex-mtop img,#exModal .ex-mnoimg{width:96px;height:96px}}
 @media print{#exModal{display:none!important}}`; document.head.appendChild(stM);
     m=document.createElement("div"); m.id="exModal"; m.hidden=true; document.body.appendChild(m);
     m.addEventListener("click",e=>{ if(e.target===m||e.target.closest("[data-exclose]")) wtExModalClose(); });
     document.addEventListener("keydown",e=>{ if(e.key==="Escape") wtExModalClose(); }); }
   m.innerHTML=html; m.hidden=false; document.body.style.overflow="hidden"; const c=m.querySelector(".ex-mx"); if(c) c.focus(); }
+const WTGAL={};
+async function wtGalLoad(code){ const box=document.querySelector('#exModal .ex-gal[data-gal="'+CSS.escape(code)+'"]'); if(!box) return;
+  const draw=imgs=>{ const b=document.querySelector('#exModal .ex-gal[data-gal="'+CSS.escape(code)+'"]'); if(!b) return; if(!imgs||!imgs.length){ b.innerHTML=""; return; }
+    b.innerHTML='<img class="ex-gmain" src="'+imgs[0]+'" alt="'+code+' 1">'+(imgs.length>1?'<div class="ex-gstrip">'+imgs.map((u,i)=>'<button type="button" data-gi="'+i+'" class="'+(i?'':'on')+'" aria-label="画像 '+(i+1)+'"><img src="'+u+'" alt="" loading="lazy"></button>').join("")+'</div>':"");
+    b.onclick=e=>{ const t=e.target.closest("[data-gi]"); if(!t) return; const i=+t.dataset.gi; b.querySelector(".ex-gmain").src=imgs[i]; b.querySelectorAll("[data-gi]").forEach(x=>x.classList.toggle("on",x===t)); }; };
+  if(WTGAL[code]){ draw(WTGAL[code]); return; }
+  box.innerHTML='<div class="ex-gload">画像を読み込んでいます…</div>';
+  try{ const r=await window.WTAPI("getGallery",code,(window.WTBOOT||{}).token||"",(window.WTBOOT||{}).adminKey||""); WTGAL[code]=(r&&r.imgs)||[]; draw(WTGAL[code]); }catch(_){ draw([]); } }
 function wtExModalClose(){ const m=document.getElementById("exModal"); if(m&&!m.hidden){ m.hidden=true; document.body.style.overflow=""; } }
 // ---- 2027FW：展示会サンプル（Claudeの展示会サンプル確認ツールから書き出した閲覧用データ） ----
 function wtExpoInit(){
@@ -981,6 +990,8 @@ function wtExpoSS(v,tb,cal){
   const TOK=()=>(window.WTBOOT||{}).token||"", AK=()=>(window.WTBOOT||{}).adminKey||"";
   const toast=(m,ms)=>{ const t=document.getElementById("toast"); if(t){ t.textContent=m; t.hidden=false; clearTimeout(window.__exT); window.__exT=setTimeout(()=>t.hidden=true,ms||3500); } };
   const TH={}; try{ document.querySelectorAll("#thumbStore img").forEach(im=>{ TH[im.getAttribute("data-c")]=im.getAttribute("src"); }); }catch(_){}
+  try{ Object.assign(TH,JSON.parse(localStorage.getItem("wt-thumbs-2027SS")||"{}")); }catch(_){}
+  (window.WTTHP||Promise.resolve(null)).then(t=>{ if(t){ Object.assign(TH,t); try{ if(!v.hidden) render(); }catch(_){} } }).catch(()=>{});
   let IT=null, CUTS={}, COLS={}, SH={}, ready=false, failed=false, busy={}, ED=null;
   const S={q:"",sup:"",grp:"",st:""};
   try{ Object.assign(S,JSON.parse(localStorage.getItem("wt-expo-ss-ui")||"{}")); }catch(_){}
@@ -1020,6 +1031,7 @@ function wtExpoSS(v,tb,cal){
     const cols=colsOf(x.c).filter(c=>c!=="共通"); const det=[]; for(const col of colsOf(x.c)){ const r=(u.cols||{})[col]; if(!r) continue; const ds=(r.det||[]).filter(d=>(d||"").trim()); if(r.g||ds.length) det.push((col==="共通"?"":col+"：")+[r.g?"生地接写":"",...ds].filter(Boolean).join("・")); }
     return `<div class="ex-mbox" role="dialog" aria-modal="true" aria-label="${E(x.c)} 商品情報"><button type="button" class="ex-mx" data-exclose="1" aria-label="閉じる">×</button>
       <div class="ex-mtop">${TH[x.c]?`<img src="${TH[x.c]}" alt="">`:'<div class="ex-mnoimg">No image</div>'}<div><div class="ex-code">${E(x.c)}</div><div class="ex-mname">${E(x.n)}</div></div></div>
+      <div class="ex-gal" data-gal="${E(x.c)}"></div>
       <table class="ex-mt">${row("サプライヤー",x.sup)}${row("カテゴリ",[x.line,x.cat].filter(Boolean).join(" / "))}${row("カラー",cols.join(" / "))}${row("発注数",x.q!=null?x.q+"枚":"")}${row("上代（税抜）",x.price?"¥"+Number(x.price).toLocaleString():"")}${row("デリバリー",x.dl)}${(()=>{ const pl=(((window.WTBOOT||{}).state||{}).placements||{})[x.c]||{}; return row("納期",f(pl.due||x.due))+row("EC発売予定",f(pl.sale||x.plan)); })()}${row("撮影カット",u.skip?"撮影なし":p.t?`${p.t}カット（撮影済 ${p.k}）`:"未設定")}</table>
       ${det.length?`<div class="ex-fx"><div class="ex-box"><h4>生地接写・ディテール</h4>${E(det.join("\n"))}</div></div>`:""}${u.note?`<div class="ex-fx"><div class="ex-box"><h4>備考</h4>${E(u.note)}</div></div>`:""}</div>`; }
 
@@ -1048,26 +1060,31 @@ function wtExpoSS(v,tb,cal){
     return `<div class="ex-ed">${d.skip?"":rows}
       <label class="ex-g" style="margin-top:10px"><input type="checkbox" data-eskip ${d.skip?"checked":""}>この品番は撮影なし</label>
       <div style="margin-top:6px"><textarea data-enote maxlength="1000" placeholder="備考（撮影時の注意など）">${E(d.note)}</textarea></div>
-      <div class="ex-ebar"><button type="button" class="ex-edb pri" data-act="save">保存</button><button type="button" class="ex-edb sub" data-act="cancel">キャンセル</button><span class="ex-meta" style="margin-left:0">保存するとサイトを見ている全員に反映されます</span></div></div>`; }
-  async function saveEdit(){ const d=ED, c=d.c, old=cutOf(c); const nv={cols:{}};
+      <div class="ex-ebar"><button type="button" class="ex-edb pri" data-act="close">閉じる</button><span class="ex-meta" id="exAst" style="margin-left:0">${E(AS_MSG)}</span></div></div>`; }
+  let AS_T=null, AS_Q=Promise.resolve(), AS_MSG="変更は自動で保存されます（サイトを見ている全員に反映）";
+  const asStat=m=>{ AS_MSG=m; const s=document.getElementById("exAst"); if(s) s.textContent=m; };
+  function queueSave(){ if(!ED) return; clearTimeout(AS_T); asStat("編集中…（自動保存します）"); const d=ED; AS_T=setTimeout(()=>{ AS_T=null; AS_Q=AS_Q.then(()=>saveEdit(d)).catch(()=>{}); },1000); }
+  function flushSave(){ const d=ED; if(AS_T){ clearTimeout(AS_T); AS_T=null; AS_Q=AS_Q.then(()=>saveEdit(d)).catch(()=>{}); } return AS_Q; }
+  async function saveEdit(d){ if(!d) return; const c=d.c, old=cutOf(c); const nv={cols:{}};
     if(d.skip) nv.skip=1; if(d.note.trim()) nv.note=d.note.trim();
     const offs=[];
     for(const col of colsOf(c)){ const r=d.cols[col]; if(!r) continue;
       const oldDet=((old.cols||{})[col]||{}).det||[]; const det=[]; const keep=r.items.filter(o=>o.t.trim());
       const used=new Set(keep.filter(o=>o.i!=null).map(o=>o.i));
-      let free=0; for(const o of keep){ let i=o.i; if(i==null){ while(used.has(free)) free++; i=free; used.add(i); } if(i<MAXD) det[i]=o.t.trim(); }
+      let free=0; for(const o of keep){ let i=o.i; if(i==null){ while(used.has(free)) free++; i=free; used.add(i); o.i=i; } if(i<MAXD) det[i]=o.t.trim(); }
       for(let i=0;i<det.length;i++) if(det[i]==null) det[i]="";
       // 内容が変わった・消えたスロットの撮影済チェックは外す
       for(let i=0;i<Math.max(oldDet.length,det.length);i++){ const a=(oldDet[i]||"").trim(), b=(det[i]||"").trim(); if(a&&a!==b&&isOn(kOf(c,col,"d"+(i+1)))) offs.push(kOf(c,col,"d"+(i+1))); }
       if(!r.g&&((old.cols||{})[col]||{}).g&&isOn(kOf(c,col,"g"))) offs.push(kOf(c,col,"g"));
       if(r.g||det.some(t=>t)) nv.cols[col]=Object.assign(r.g?{g:1}:{},det.length?{det}:{}); }
-    if(keepTooMany(nv)){ toast("ディテールは1カラー19個までです"); return; }
-    const prev=CUTS[c]; CUTS[c]={v:nv,by:"保存中…",at:""}; ED=null; render();
+    if(keepTooMany(nv)){ toast("ディテールは1カラー19個までです"); asStat("ディテールは1カラー19個までです（保存していません）"); return; }
+    if(JSON.stringify(nv)===JSON.stringify(old)){ if(ED===d) asStat("保存済み"); return; }
+    const live=()=>ED===d; if(live()) asStat("保存中…");
     try{ const r=await window.WTAPI("setExpoCut",c,JSON.stringify(nv),TOK(),AK()); if(!r||!r.ok) throw new Error((r&&r.auth)||"error");
-      CUTS[c]={v:nv,by:r.by,at:r.at}; toast(`${c} のカットを保存しました`);
-      for(const k of offs){ SH[k]={d:0,by:"",at:""}; window.WTAPI("setExpoShot",k,0,TOK(),AK()).catch(()=>{}); } }
-    catch(e){ if(prev) CUTS[c]=prev; else delete CUTS[c]; toast("保存できませんでした。もう一度お試しください",5000); }
-    render(); }
+      CUTS[c]={v:nv,by:r.by,at:r.at};
+      for(const k of offs){ SH[k]={d:0,by:"",at:""}; window.WTAPI("setExpoShot",k,0,TOK(),AK()).catch(()=>{}); }
+      if(live()) asStat("自動保存しました（"+new Date().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"})+"）"); else render(); }
+    catch(e){ toast(c+" を保存できませんでした。通信状況を確認してください",5000); if(live()) asStat("保存できませんでした。もう一度変更すると再保存します"); else render(); } }
   const keepTooMany=nv=>Object.values(nv.cols).some(r=>(r.det||[]).length>MAXD);
 
   function render(){
@@ -1100,36 +1117,35 @@ function wtExpoSS(v,tb,cal){
     if(t===tb){ e.stopPropagation(); e.preventDefault(); open(); } else { v.hidden=true; tb.setAttribute("aria-selected","false"); } },true);
 
   v.addEventListener("click",async e=>{ const b=e.target.closest("button"); if(!b) return;
-    if(b.dataset.exss){ const x=IT.find(i=>i.c===b.dataset.exss); if(x) wtExModal(ssInfo(x)); return; }
+    if(b.dataset.exss){ const x=IT.find(i=>i.c===b.dataset.exss); if(x){ wtExModal(ssInfo(x)); wtGalLoad(x.c); } return; }
     if(b.dataset.ck){ const k=b.dataset.ck; if(busy[k]) return; const nd=!isOn(k), prev=SH[k];
       SH[k]={d:nd?1:0,by:"",at:""}; busy[k]=1; render();
       try{ const r=await window.WTAPI("setExpoShot",k,nd?1:0,TOK(),AK()); if(!r||!r.ok) throw new Error((r&&r.auth)||"err"); SH[k]={d:r.d,by:r.by,at:new Date().toISOString()}; }
       catch(err){ if(prev) SH[k]=prev; else delete SH[k]; toast("チェックを保存できませんでした。もう一度お試しください",4000); }
       delete busy[k]; render(); return; }
     const act=b.dataset.act;
-    if(act==="edit"){ if(ED&&ED.c!==b.dataset.c){ toast(`${ED.c} を編集中です。保存かキャンセルをしてください`); const el=v.querySelector(`[data-card="${CSS.escape(ED.c)}"]`); if(el) el.scrollIntoView({block:"center"}); return; }
-      startEdit(b.dataset.c); render(); const f=v.querySelector(`[data-card="${CSS.escape(b.dataset.c)}"] input[type=text]`); if(f) f.focus(); return; }
+    if(act==="edit"){ if(ED&&ED.c!==b.dataset.c){ flushSave(); ED=null; }
+      AS_MSG="変更は自動で保存されます（サイトを見ている全員に反映）"; startEdit(b.dataset.c); render(); const f=v.querySelector(`[data-card="${CSS.escape(b.dataset.c)}"] input[type=text]`); if(f) f.focus(); return; }
     if(!ED) { if(b.dataset.exg!==undefined){ S.grp=b.dataset.exg; saveUI(); render(); } else if(b.id==="exPrint") window.print(); return; }
     if(b.dataset.exg!==undefined){ S.grp=b.dataset.exg; saveUI(); render(); return; }
     if(b.id==="exPrint"){ window.print(); return; }
     const col=b.dataset.col;
     if(act==="add"){ const r=ED.cols[col]; if(r.items.length>=MAXD){ toast("ディテールは1カラー19個までです"); return; } r.items.push({i:null,t:""}); render();
       const f=v.querySelector(`[data-et="${CSS.escape(col)}"][data-n="${r.items.length-1}"]`); if(f) f.focus(); }
-    else if(act==="del"){ ED.cols[col].items.splice(+b.dataset.n,1); render(); }
+    else if(act==="del"){ ED.cols[col].items.splice(+b.dataset.n,1); render(); queueSave(); }
     else if(act==="copy"){ const src=ED.cols[col]; const its=src.items.filter(o=>o.t.trim()).map(o=>o.t);
       for(const o of colsOf(ED.c)){ if(o===col) continue; const r=ED.cols[o]||(ED.cols[o]={g:false,items:[]});
         r.g=src.g; const ex=r.items.filter(x=>x.t.trim()); r.items=its.map((t,n)=>ex[n]&&ex[n].t===t?ex[n]:{i:ex[n]?ex[n].i:null,t}); }
-      render(); toast(`${col} の内容を全カラーにコピーしました（保存で確定）`); }
-    else if(act==="cancel"){ ED=null; render(); }
-    else if(act==="save"){ saveEdit(); } });
+      render(); queueSave(); toast(`${col} の内容を全カラーにコピーしました`); }
+    else if(act==="close"){ flushSave(); ED=null; render(); } });
   v.addEventListener("change",e=>{ const t=e.target;
     if(t.id==="exSup"){ S.sup=t.value; saveUI(); render(); } else if(t.id==="exSt"){ S.st=t.value; saveUI(); render(); }
-    else if(ED&&t.dataset.eg!=null){ ED.cols[t.dataset.eg].g=t.checked; }
-    else if(ED&&t.hasAttribute("data-eskip")){ ED.skip=t.checked; render(); } });
+    else if(ED&&t.dataset.eg!=null){ ED.cols[t.dataset.eg].g=t.checked; queueSave(); }
+    else if(ED&&t.hasAttribute("data-eskip")){ ED.skip=t.checked; render(); queueSave(); } });
   let qt=null; v.addEventListener("input",e=>{ const t=e.target;
     if(t.id==="exQ"){ S.q=t.value; clearTimeout(qt); qt=setTimeout(render,250); }
-    else if(ED&&t.dataset.et!=null){ ED.cols[t.dataset.et].items[+t.dataset.n].t=t.value; }
-    else if(ED&&t.hasAttribute("data-enote")){ ED.note=t.value; } });
+    else if(ED&&t.dataset.et!=null){ ED.cols[t.dataset.et].items[+t.dataset.n].t=t.value; queueSave(); }
+    else if(ED&&t.hasAttribute("data-enote")){ ED.note=t.value; queueSave(); } });
   v.addEventListener("keydown",e=>{ const t=e.target; if(ED&&e.key==="Enter"&&t.dataset&&t.dataset.et!=null){ e.preventDefault(); const r=ED.cols[t.dataset.et]; if(+t.dataset.n===r.items.length-1&&t.value.trim()&&r.items.length<MAXD){ r.items.push({i:null,t:""}); render(); const f=v.querySelector(`[data-et="${CSS.escape(t.dataset.et)}"][data-n="${r.items.length-1}"]`); if(f) f.focus(); } } });
 }
 async function launch(s,appKey,quiet){ setTimeout(wtPrefetch,4000);
@@ -1137,7 +1153,7 @@ async function launch(s,appKey,quiet){ setTimeout(wtPrefetch,4000);
   CK=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"]);
   const b=JSON.parse(new TextDecoder().decode(await dec("app.enc")));
   document.body.insertAdjacentHTML("beforeend",b.html);
-  b.js=seasonCommon(patchApp(b.js)); if(WTSEASON==="2027SS") b.js=b.js.replace("setInterval(()=>{ if(AUTHED","window.WTITEMS=ITEMS;\nsetInterval(()=>{ if(AUTHED"); if(WTSEASON!=="2027SS"){ b.js=fwApply(b.js,s); fwChrome(); }
+  b.js=seasonCommon(patchApp(b.js)); if(WTSEASON==="2027SS") b.js=b.js.replace("setInterval(()=>{ if(AUTHED","window.WTITEMS=ITEMS;\n(function(){ const LK=\"wt-thumbs-2027SS\"; try{ const c=JSON.parse(localStorage.getItem(LK)||\"null\"); if(c){ Object.assign(THUMBS,c); } }catch(_){} window.WTTHP=new Promise(z=>setTimeout(z,30)).then(()=>gs(\"getThumbs\",TOKEN,ADMIN_KEY)).then(r=>{ if(!r||!r.thumbs) return null; const S=new Set(ITEMS.map(i=>i.c)), o={}; for(const k in r.thumbs) if(S.has(k)) o[k]=r.thumbs[k]; Object.assign(THUMBS,o); try{ localStorage.setItem(LK,JSON.stringify(o)); }catch(_){} try{ render(); }catch(_){} return o; }).catch(()=>null); })();\nsetInterval(()=>{ if(AUTHED"); if(WTSEASON!=="2027SS"){ b.js=fwApply(b.js,s); fwChrome(); }
   window.WTBOOT={token:TOKEN,adminKey:KEY,state:s};
   const sc=document.createElement("script"); sc.textContent=b.js; document.body.appendChild(sc); seasonTabs(); if(WTSEASON==="2027FW"||WTSEASON==="2027SS"){ try{ wtExpoInit(); }catch(e){ console.warn("expo",e); } } if(s.auth==="admin"){ const ab=$("adminBadge"); if(ab) ab.hidden=false; }
   if(quiet) setTimeout(()=>{ const t=$("toast"); if(t){ t.textContent="承認されました。カレンダーを表示します"; t.hidden=false; setTimeout(()=>t.hidden=true,5000); } },300);
